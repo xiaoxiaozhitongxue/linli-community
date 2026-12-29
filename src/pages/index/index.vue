@@ -7,7 +7,9 @@
             <div class="header-lead">
               <p class="header-kicker">
                 <span class="kicker-mark"><AppIcon name="community" :size="13" /></span>
-                邻里社区<span class="kicker-dot">·</span>{{ headerDate }}
+                <span class="kicker-name">邻里社区</span>
+                <span class="kicker-dot">·</span>
+                <span class="kicker-date">{{ headerDate }}</span>
               </p>
               <h1 class="header-title">{{ greeting }}，{{ displayName }}<span class="title-accent">。</span></h1>
               <p class="header-subtitle">楼下有人需要搭把手，也有新鲜事等你来听。</p>
@@ -16,7 +18,10 @@
             <div class="header-tools">
               <div class="search-bar" role="button" tabindex="0" aria-label="搜索邻里动态、活动与互助" @click="goToSearch" @keydown.enter="goToSearch">
                 <AppIcon class="search-icon" name="search" :size="18" />
-                <span class="search-placeholder">搜索邻里动态、活动与互助…</span>
+                <span class="search-placeholder">
+                  <span class="search-placeholder-desktop">搜索邻里动态、活动与互助…</span>
+                  <span class="search-placeholder-mobile">搜动态、活动或互助…</span>
+                </span>
                 <span class="search-action">搜索</span>
               </div>
 

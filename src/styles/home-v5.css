@@ -1437,3 +1437,655 @@
     font-size: 12px;
   }
 }
+
+/* ============================================================
+   v9 移动端首页 · 「清爽晨间版」
+   去掉占位置的问候，把首页还原成一件顺手的社区工具：
+   一行品牌报头 → 一行搜索与定位 → 今日精选 → 一座服务坞 → 街坊动态。
+   首屏的目标从“看到一张帖子”升级为“一眼看清去哪、能做什么、邻居在说什么”。
+   ============================================================ */
+.search-placeholder-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .home-header :deep(.navbar-inner--custom) {
+    padding: 15px 16px 10px;
+  }
+
+  .header-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 11px;
+  }
+
+  .header-lead {
+    width: 100%;
+  }
+
+  /* 手机端不显示按时段变化的问候语，保留稳定的品牌报头与日期。 */
+  .header-title,
+  .header-subtitle {
+    display: none;
+  }
+
+  .header-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    color: #8D6A55;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+  }
+
+  .kicker-mark {
+    flex-shrink: 0;
+    width: 27px;
+    height: 27px;
+    margin: 0;
+    border-radius: 9px 9px 9px 3px;
+    box-shadow: 0 5px 12px rgba(207, 116, 62, 0.22);
+  }
+
+  .kicker-name {
+    color: #4F3226;
+    font-family: var(--font-display, 'Noto Serif SC', 'Songti SC', 'STZhongsong', serif);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+  }
+
+  .kicker-dot {
+    display: none;
+  }
+
+  .kicker-date {
+    margin-left: auto;
+    color: #9B7E6D;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  /* 搜索与定位统一为同高、同圆角的工具，不再一大一小各说各话。 */
+  .header-tools {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .search-bar {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    min-height: 42px;
+    padding: 0 13px;
+    gap: 7px;
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(181, 105, 54, 0.065);
+  }
+
+  .search-placeholder {
+    font-size: 12.5px;
+    color: #92796A;
+  }
+
+  .search-placeholder-desktop {
+    display: none;
+  }
+
+  .search-placeholder-mobile {
+    display: inline;
+  }
+
+  .search-action {
+    display: none;
+  }
+
+  .location-pill {
+    order: 2;
+    flex: 0 1 auto;
+    gap: 6px;
+    min-height: 42px;
+    max-width: 126px;
+    padding: 4px 9px 4px 5px;
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(181, 105, 54, 0.065);
+  }
+
+  .location-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .location-copy small,
+  .location-arrow {
+    display: none;
+  }
+
+  .location-text {
+    max-width: 82px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .page-wrapper {
+    padding-top: 11px;
+  }
+
+  .home-overview {
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  /* 今日精选：留足标题与行动入口，去掉多余的高度，让内容本身成为主角。 */
+  .banner-swiper {
+    height: 142px;
+    border-radius: 24px;
+    box-shadow: 0 14px 28px -16px rgba(160, 92, 47, 0.32);
+  }
+
+  .banner-item {
+    padding: 15px 14px 29px 19px;
+  }
+
+  .banner-item::before {
+    inset: 6px;
+    border-radius: 18px;
+  }
+
+  .banner-content {
+    max-width: calc(100% - 61px);
+  }
+
+  .banner-eyebrow {
+    margin-bottom: 5px;
+    padding: 3px 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .banner-title {
+    margin-bottom: 3px;
+    font-size: 24px;
+    line-height: 1.18;
+  }
+
+  .banner-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    max-width: 250px;
+    margin-bottom: 0;
+    overflow: hidden;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+
+  .banner-deco {
+    align-self: center;
+    margin: 0 1px 0 0;
+  }
+
+  .banner-icon-card {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    box-shadow: 0 12px 24px rgba(155, 84, 38, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+
+  .banner-icon-card :deep(.app-icon),
+  .banner-icon-card .app-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .banner-dots {
+    left: 19px;
+    bottom: 11px;
+    gap: 5px;
+  }
+
+  .banner-count {
+    right: 18px;
+    bottom: 9px;
+    font-size: 9px;
+  }
+
+  /* 邻里帮手：四张彩色小卡合成一张温暖的“社区服务坞”，彩色只留给图标语义。 */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+    gap: 0;
+    padding: 5px 2px;
+    border: 1px solid #F1E0D0;
+    border-radius: 22px;
+    background: rgba(255, 253, 247, 0.92);
+    box-shadow: 0 10px 24px rgba(166, 97, 52, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .quick-card,
+  .quick-health,
+  .quick-help,
+  .quick-activity,
+  .quick-publish {
+    position: relative;
+    align-items: stretch;
+    min-height: 70px;
+    padding: 7px 2px 6px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .quick-card:hover {
+    border-color: transparent;
+    background: rgba(255, 244, 232, 0.58);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .quick-card:active {
+    background: rgba(247, 224, 204, 0.6);
+    transform: scale(0.97);
+  }
+
+  .quick-card + .quick-card::before {
+    content: '';
+    position: absolute;
+    top: 22%;
+    bottom: 22%;
+    left: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, #F0DFCE 28%, #F0DFCE 72%, transparent);
+    pointer-events: none;
+  }
+
+  .quick-card-inner {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+  }
+
+  .quick-icon-wrap {
+    width: 35px;
+    height: 35px;
+    margin-bottom: 0;
+    border-radius: 11px;
+  }
+
+  .quick-icon {
+    transform: scale(0.86);
+  }
+
+  .quick-copy {
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0;
+    width: auto;
+  }
+
+  .quick-name {
+    color: #51382D;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .quick-hint,
+  .quick-arrow {
+    display: none;
+  }
+
+  /* 健康提醒变成贴在图标右上角的小圆点，状态一眼可见，不再占用文字位。 */
+  .quick-card-tail {
+    position: absolute;
+    top: 7px;
+    right: calc(50% - 21px);
+  }
+
+  .quick-health .quick-badge,
+  .quick-health .quick-badge.done {
+    display: block;
+    width: 7px;
+    height: 7px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+    box-shadow: 0 0 0 2px #FFFDF7;
+  }
+
+  .quick-health .quick-badge {
+    background: #E58A59;
+  }
+
+  .quick-health .quick-badge.done {
+    background: #4A9A7A;
+  }
+
+  /* 邻里广场：标题定调，筛选收进一个三段式控件，减少悬浮胶囊的零碎感。 */
+  .feed-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .feed-heading-copy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .feed-heading-main {
+    gap: 0;
+  }
+
+  .feed-kicker,
+  .feed-subtitle {
+    display: none;
+  }
+
+  .feed-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 0;
+    color: #5B3B2C;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+  }
+
+  .feed-title::before {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 18px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #F1A16B, #D57045);
+  }
+
+  .feed-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #F1E1D3;
+    border-radius: 16px;
+    background: rgba(255, 252, 245, 0.78);
+    box-shadow: inset 0 1px 2px rgba(164, 103, 65, 0.035);
+  }
+
+  .feed-filter-btn {
+    width: 100%;
+    min-height: 33px;
+    padding: 0 4px;
+    gap: 4px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #8B6D5D;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: none;
+  }
+
+  .feed-filter-btn:hover {
+    border-color: transparent;
+    background: rgba(255, 255, 255, 0.52);
+    color: #8B4F33;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .feed-filter-btn.active {
+    border-color: transparent;
+    background: linear-gradient(135deg, #E6AB7E 0%, #D78455 100%);
+    color: #4F2B1B;
+    box-shadow: 0 5px 12px rgba(174, 96, 49, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .filter-icon {
+    width: 14px;
+    height: 14px;
+    opacity: 0.86;
+  }
+
+  .filter-count {
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: rgba(167, 121, 93, 0.10);
+    color: #896B59;
+    font-size: 9px;
+    line-height: 17px;
+    text-align: center;
+  }
+
+  .feed-filter-btn.active .filter-count {
+    background: rgba(255, 249, 239, 0.62);
+    color: #7A3D21;
+  }
+
+  .feed-list {
+    gap: 11px;
+  }
+}
+
+/* 小屏手机：保留更轻的报头与头条，让服务坞、筛选和首帖仍然同屏。 */
+@media (max-width: 767px) and (max-height: 700px) {
+  .home-header :deep(.navbar-inner--custom) {
+    padding: 11px 16px 8px;
+  }
+
+  .header-row {
+    gap: 8px;
+  }
+
+  .kicker-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px 8px 8px 3px;
+  }
+
+  .kicker-name {
+    font-size: 19px;
+  }
+
+  .search-bar,
+  .location-pill {
+    min-height: 38px;
+  }
+
+  .location-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .page-wrapper {
+    padding-top: 8px;
+  }
+
+  .home-overview {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .banner-swiper {
+    height: 128px;
+    border-radius: 21px;
+  }
+
+  .banner-item {
+    padding: 13px 13px 26px 17px;
+  }
+
+  .banner-eyebrow {
+    margin-bottom: 4px;
+    padding: 2px 7px;
+    font-size: 8.5px;
+  }
+
+  .banner-title {
+    margin-bottom: 2px;
+    font-size: 22px;
+  }
+
+  .banner-desc {
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  .banner-content {
+    max-width: calc(100% - 55px);
+  }
+
+  .banner-icon-card {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+
+  .banner-icon-card :deep(.app-icon),
+  .banner-icon-card .app-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .banner-dots {
+    left: 17px;
+    bottom: 9px;
+  }
+
+  .banner-count {
+    right: 16px;
+    bottom: 7px;
+  }
+
+  .quick-actions {
+    padding: 4px 2px;
+    border-radius: 20px;
+  }
+
+  .quick-card,
+  .quick-health,
+  .quick-help,
+  .quick-activity,
+  .quick-publish {
+    min-height: 64px;
+    padding: 6px 2px 5px;
+  }
+
+  .quick-card-inner {
+    gap: 4px;
+  }
+
+  .quick-icon-wrap {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+  }
+
+  .quick-name {
+    font-size: 12px;
+  }
+
+  .quick-card-tail {
+    top: 4px;
+  }
+
+  .feed-heading {
+    gap: 7px;
+    margin-bottom: 9px;
+  }
+
+  .feed-title {
+    font-size: 22px;
+  }
+
+  .feed-filter-bar {
+    padding: 3px;
+    border-radius: 15px;
+  }
+
+  .feed-filter-btn {
+    min-height: 31px;
+    border-radius: 11px;
+  }
+}
+
+/* 超窄屏：日期不挤占报头，搜索与定位各自保留可读宽度。 */
+@media (max-width: 340px) {
+  .kicker-date {
+    font-size: 9.5px;
+    letter-spacing: 0.01em;
+  }
+
+  .search-bar {
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .search-placeholder {
+    font-size: 11.5px;
+  }
+
+  .location-pill {
+    max-width: 96px;
+    padding: 4px 6px 4px 4px;
+    gap: 4px;
+  }
+
+  .location-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  .location-text {
+    max-width: 54px;
+    font-size: 11.5px;
+  }
+
+  .feed-title {
+    font-size: 22px;
+  }
+
+  .feed-filter-btn {
+    padding: 0 2px;
+    gap: 3px;
+    font-size: 11.5px;
+  }
+
+  .filter-icon {
+    width: 13px;
+    height: 13px;
+  }
+}
