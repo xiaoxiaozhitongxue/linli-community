@@ -149,6 +149,13 @@ const handleMenuItemClick = (item: { id: string }) => {
   }
 }
 
+/* 移动端首页已把「分享此刻」放进首屏服务坞；去掉重复悬浮按钮，把动态区完整让出来。 */
+@media (max-width: 767px) {
+  .floating-publish-container.is-home {
+    display: none;
+  }
+}
+
 .mask-overlay {
   position: fixed;
   inset: 0;

@@ -944,3 +944,496 @@
   background: #DD8A59;
   color: #FFFDF8;
 }
+
+/* ============================================================
+   v8 移动端首页 · 「邻里晨报」
+   手机用户的第一个问题不是“活动是什么”，而是“附近现在有什么”。
+   因此首屏按「轻问候 → 今日一事 → 四项帮手 → 街坊动态」排序：
+   压缩营销位，把真实的邻里内容还给首屏；发布入口已在前排，
+   不再保留重复且遮挡内容的悬浮按钮。
+   ============================================================ */
+@media (max-width: 767px) {
+  .home-header :deep(.navbar-inner--custom) {
+    padding: 14px 16px 8px;
+  }
+
+  .header-row {
+    gap: 9px;
+  }
+
+  .header-kicker {
+    margin-bottom: 4px;
+    font-size: 10.5px;
+  }
+
+  .kicker-mark {
+    width: 20px;
+    height: 20px;
+    margin-right: 1px;
+    border-radius: 7px 7px 7px 2px;
+  }
+
+  .header-title {
+    font-size: 25px;
+    line-height: 1.24;
+  }
+
+  .header-subtitle {
+    display: none;
+  }
+
+  /* 搜索与定位并排成一条轻量工具带；搜索按钮的职责已由整条搜索框承担。 */
+  .header-tools {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .search-bar {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 12px;
+    gap: 7px;
+  }
+
+  .search-icon {
+    flex-shrink: 0;
+  }
+
+  .search-placeholder {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .search-action {
+    display: none;
+  }
+
+  .location-pill {
+    order: 2;
+    flex: 0 1 auto;
+    gap: 6px;
+    min-height: 40px;
+    max-width: 126px;
+    padding: 4px 9px 4px 5px;
+    border-radius: 13px;
+  }
+
+  .location-icon {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .location-copy small,
+  .location-arrow {
+    display: none;
+  }
+
+  .location-text {
+    max-width: 82px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .page-wrapper {
+    padding-top: 10px;
+  }
+
+  .home-overview {
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+
+  /* 今日精选：保留左右滑动，但从主视觉海报收敛为一张可快速扫读的头条 */
+  .banner-swiper {
+    height: 154px;
+    border-radius: 23px;
+    box-shadow: 0 14px 28px -16px rgba(160, 92, 47, 0.34);
+  }
+
+  .banner-item {
+    padding: 17px 15px 30px 19px;
+  }
+
+  .banner-item::before {
+    inset: 7px;
+    border-radius: 17px;
+  }
+
+  .banner-content {
+    max-width: calc(100% - 64px);
+  }
+
+  .banner-eyebrow {
+    margin-bottom: 6px;
+    padding: 3px 8px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .banner-title {
+    margin-bottom: 3px;
+    font-size: 23px;
+    line-height: 1.22;
+  }
+
+  .banner-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    margin-bottom: 0;
+    overflow: hidden;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .banner-deco {
+    align-self: center;
+    margin: 0 1px 0 0;
+  }
+
+  .banner-icon-card {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+  }
+
+  .banner-icon-card :deep(.app-icon),
+  .banner-icon-card .app-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .banner-dots {
+    left: 18px;
+    bottom: 11px;
+    gap: 5px;
+  }
+
+  .banner-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .banner-dot.active {
+    width: 18px;
+  }
+
+  .banner-count {
+    right: 17px;
+    bottom: 9px;
+    font-size: 9.5px;
+  }
+
+  /* 邻里帮手：四宫格便签改为一行四座的移动端服务坞，一眼认全四个场景 */
+  .quick-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+    gap: 8px;
+  }
+
+  .quick-card {
+    position: relative;
+    align-items: stretch;
+    min-height: 76px;
+    padding: 10px 4px 9px;
+    border-radius: 18px;
+    box-shadow: 0 8px 18px rgba(158, 92, 52, 0.065), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  }
+
+  .quick-card-inner {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .quick-icon-wrap {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 0;
+    border-radius: 11px;
+  }
+
+  .quick-icon {
+    transform: scale(0.86);
+  }
+
+  .quick-copy {
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0;
+    width: auto;
+  }
+
+  .quick-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .quick-hint,
+  .quick-arrow {
+    display: none;
+  }
+
+  /* 健康状态保留为右上角一枚语义色圆点：橙=待打卡，绿=已完成 */
+  .quick-card-tail {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+  }
+
+  .quick-health .quick-badge,
+  .quick-health .quick-badge.done {
+    display: block;
+    width: 7px;
+    height: 7px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+    box-shadow: 0 0 0 2px rgba(255, 254, 249, 0.92);
+  }
+
+  .quick-health .quick-badge {
+    background: #E58A59;
+  }
+
+  .quick-health .quick-badge.done {
+    background: #4A9A7A;
+  }
+
+  /* 邻里广场：把栏目压缩成一行标题 + 一行筛选，让第一条真实动态落进首屏 */
+  .feed-heading {
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+
+  .feed-heading-copy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .feed-heading-main {
+    gap: 0;
+  }
+
+  .feed-kicker,
+  .feed-subtitle {
+    display: none;
+  }
+
+  .feed-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 0;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+
+  .feed-title::before {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 19px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #F1A16B, #D57045);
+  }
+
+  .feed-filter-bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .feed-filter-btn {
+    min-height: 35px;
+    padding: 0 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .filter-count {
+    min-width: 17px;
+    height: 17px;
+    font-size: 9px;
+  }
+
+  .feed-list {
+    gap: 12px;
+  }
+}
+
+/* 小屏手机（如 iPhone SE 与老款安卓）：进一步把“空间预算”留给帖子 */
+@media (max-width: 767px) and (max-height: 700px) {
+  .home-header :deep(.navbar-inner--custom) {
+    padding: 11px 16px 7px;
+  }
+
+  .header-row {
+    gap: 7px;
+  }
+
+  .header-kicker {
+    margin-bottom: 2px;
+  }
+
+  .header-title {
+    font-size: 23px;
+  }
+
+  .header-tools {
+    gap: 8px;
+  }
+
+  .search-bar,
+  .location-pill {
+    min-height: 38px;
+  }
+
+  .location-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .page-wrapper {
+    padding-top: 8px;
+  }
+
+  .home-overview {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .banner-swiper {
+    height: 132px;
+    border-radius: 21px;
+  }
+
+  .banner-item {
+    padding: 13px 13px 27px 17px;
+  }
+
+  .banner-eyebrow {
+    margin-bottom: 4px;
+    padding: 2px 7px;
+    font-size: 8.5px;
+  }
+
+  .banner-title {
+    margin-bottom: 2px;
+    font-size: 22px;
+    line-height: 1.18;
+  }
+
+  .banner-desc {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .banner-content {
+    max-width: calc(100% - 54px);
+  }
+
+  .banner-icon-card {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+
+  .banner-icon-card :deep(.app-icon),
+  .banner-icon-card .app-icon {
+    width: 23px;
+    height: 23px;
+  }
+
+  .banner-dots {
+    left: 16px;
+    bottom: 9px;
+  }
+
+  .banner-count {
+    right: 15px;
+    bottom: 7px;
+  }
+
+  .quick-card {
+    min-height: 68px;
+    padding: 8px 4px 7px;
+    border-radius: 16px;
+  }
+
+  .quick-card-inner {
+    gap: 4px;
+  }
+
+  .quick-icon-wrap {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+  }
+
+  .quick-name {
+    font-size: 12px;
+  }
+
+  .feed-heading {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .feed-title {
+    font-size: 22px;
+  }
+
+  .feed-filter-btn {
+    min-height: 32px;
+  }
+}
+
+/* 320px 超窄屏：给定位文字留出独立空间，长地名省略而不挤压搜索框。 */
+@media (max-width: 340px) {
+  .location-pill {
+    max-width: 96px;
+    padding-right: 6px;
+    gap: 4px;
+  }
+
+  .location-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .location-text {
+    max-width: 54px;
+    overflow: hidden;
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+  }
+
+  .search-bar {
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .search-placeholder {
+    font-size: 12px;
+  }
+}
