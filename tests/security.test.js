@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { createHash } from 'node:crypto'
-import { hashPassword, verifyPassword } from './auth.js'
-import { createToken, verifyToken } from './session.js'
-import { createErrorResponse } from './response.js'
+import { hashPassword, verifyPassword } from '../functions/lib/auth.js'
+import { createToken, verifyToken } from '../functions/lib/session.js'
+import { createErrorResponse } from '../functions/lib/response.js'
 
 describe('认证与响应安全（真实 lib 模块）', () => {
   const env = { JWT_SECRET: 'test-secret-not-for-production' }

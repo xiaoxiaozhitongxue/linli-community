@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { createToken } from '../../lib/session.js'
-import { onRequestPost as acceptTask } from './[id]/accept.js'
-import { onRequestPost as completeTask } from './[id]/complete.js'
+import { createToken } from '../functions/lib/session.js'
+import { onRequestPost as acceptTask } from '../functions/api/tasks/[id]/accept.js'
+import { onRequestPost as completeTask } from '../functions/api/tasks/[id]/complete.js'
 
 const env = { JWT_SECRET: 'test-secret-not-for-production' }
 
