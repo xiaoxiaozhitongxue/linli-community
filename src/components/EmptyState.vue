@@ -68,3 +68,5 @@ const isIconName = computed(() => props.icon ? APP_ICON_NAMES.includes(props.ico
   margin-top: var(--spacing-sm);
 }
 </style>
+
+<style scoped src="../styles/empty-v6.css"></style>

@@ -6,7 +6,9 @@ PRAGMA foreign_keys = ON;
 -- 用户表 (users)
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
-  phone TEXT UNIQUE NOT NULL,
+  -- 旧版手机号账号的真实号码；邮箱账号在内部写入 'email:<id>' 占位值以满足历史 NOT NULL 约束，API 永远不会返回该占位值。
+  phone TEXT NOT NULL UNIQUE,
+  email TEXT,
   password TEXT NOT NULL,
   nickname TEXT NOT NULL,
   avatar TEXT,
@@ -23,6 +25,7 @@ CREATE TABLE IF NOT EXISTS users (
   last_active_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS uidx_users_email ON users(lower(email)) WHERE email IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_users_community ON users(community);
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE INDEX IF NOT EXISTS idx_users_created_at ON users(created_at);

@@ -114,7 +114,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { navigateTo } from '../../utils/router'
+import { navigateTo, getUserStorageKey } from '../../utils/router'
 import { toastInfo } from '../../utils/toast'
 import { request } from '../../utils/request'
 import AppIcon from '../../components/AppIcon.vue'
@@ -122,6 +122,7 @@ import EmptyState from '../../components/EmptyState.vue'
 import SkeletonLoader from '../../components/SkeletonLoader.vue'
 
 const HISTORY_KEY = 'linli_search_history'
+const getHistoryKey = () => getUserStorageKey(HISTORY_KEY)
 
 const searchText = ref('')
 const hasSearched = ref(false)
@@ -137,7 +138,7 @@ const resultPosts = ref<any[]>([])
 
 function loadHistory() {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY)
+    const raw = localStorage.getItem(getHistoryKey())
     searchHistory.value = raw ? JSON.parse(raw) : []
   } catch {
     searchHistory.value = []
@@ -150,7 +151,7 @@ function saveHistory(keyword: string) {
   const next = [k, ...searchHistory.value.filter((h) => h !== k)].slice(0, 10)
   searchHistory.value = next
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
+    localStorage.setItem(getHistoryKey(), JSON.stringify(next))
   } catch {
     /* 忽略 */
   }
@@ -159,7 +160,7 @@ function saveHistory(keyword: string) {
 function clearHistory() {
   searchHistory.value = []
   try {
-    localStorage.removeItem(HISTORY_KEY)
+    localStorage.removeItem(getHistoryKey())
   } catch {
     /* 忽略 */
   }
@@ -263,10 +264,10 @@ function getActivityEmoji(category: string) {
 function getActivityCoverBg(category: string) {
   const map: Record<string, string> = {
     sports: '#C8E6C9',
-    culture: '#F3E5F5',
+    culture: '#F5E9EB',
     charity: '#E8F5E9',
     party: '#FFE0B2',
-    other: '#E3F2FD'
+    other: '#F9F0EA'
   }
   return map[category] || '#F5F5F0'
 }

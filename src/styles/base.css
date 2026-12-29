@@ -1,6 +1,8 @@
 /* ========================================
-   邻里社区APP - 全局样式系统 v3.0 (酷安风格)
-   极简、干净、清爽
+   邻里社区APP - 全局样式系统 v7.0 「暖阳邻里」
+   晨光杏桃 / 奶油米纸 / 赤陶暖橙 / 鼠尾草绿点缀
+   不是冷色的效率工具，而是楼下那间总亮着灯的邻里小馆：
+   奶油底色托住内容，赤陶橙负责热心与行动，鼠尾草绿传递健康、安心与生长。
    ======================================== */
 :root {
   /* 侧边栏宽度 - 默认0，桌面端在媒体查询中覆盖 */
@@ -9,71 +11,76 @@
   /* 状态栏高度 - 用于固定定位元素避免与系统状态栏重叠 */
   --status-bar-height: 20px;
   
-  /* 主色调系统 - 酷安橙 */
-  --color-primary: #FF6B35;
-  --color-primary-light: #FF8A5C;
-  --color-primary-dark: #E55A2B;
-  --color-primary-soft: rgba(255, 107, 53, 0.08);
+  /* 主色调系统 - 赤陶暖橙：像刚出炉的面包与一盏为邻居留的灯 */
+  --color-primary: #CB6F43;
+  --color-primary-light: #EF9F72;
+  --color-primary-dark: #A6532F;
+  --color-primary-soft: rgba(225, 139, 92, 0.17);
   
-  /* 辅助色系统 - 靛蓝辅助 */
-  --color-secondary: #4A6CF7;
-  --color-secondary-light: #6B8AFF;
-  --color-secondary-soft: rgba(74, 108, 247, 0.08);
+  /* 辅助色系统 - 鼠尾草绿：健康、可信赖与细水长流的陪伴 */
+  --color-secondary: #5F947B;
+  --color-secondary-dark: #46745F;
+  --color-secondary-soft: rgba(132, 179, 156, 0.20);
   
-  /* 中性色系统 - 酷安极简 */
-  --color-text-primary: #111111;
-  --color-text-secondary: #666666;
-  --color-text-tertiary: #999999;
-  --color-text-placeholder: #BBBBBB;
-  --color-text-muted: #CCCCCC;
+  /* 中性色系统 - 热可可与燕麦奶，保证长时间阅读的清晰与舒适 */
+  --color-text-primary: #4A342B;
+  --color-text-secondary: #7C6355;
+  --color-text-tertiary: #A18A7B;
+  --color-text-placeholder: #BDA899;
+  --color-text-muted: #E3D2C4;
   --color-text-white: #FFFFFF;
   
-  /* 背景色系统 - 酷安干净背景 */
-  --color-bg-primary: #F5F5F5;
-  --color-bg-secondary: #FFFFFF;
-  --color-bg-tertiary: #FAFAFA;
-  --color-bg-dark: #222222;
-  --color-bg-overlay: rgba(0, 0, 0, 0.4);
+  /* 背景色系统 - 奶油米纸与焙茶杏色，像被午后阳光晒暖的客厅 */
+  --color-bg-primary: #FFF8EF;
+  --color-bg-secondary: #FFFDF8;
+  --color-bg-tertiary: #FFF1E2;
+  --color-bg-dark: #6B4A36;
+  --color-bg-overlay: rgba(74, 49, 38, 0.44);
   
-  /* 边框和分割线 - 细淡 */
-  --color-border-light: #F0F0F0;
-  --color-border-medium: #E8E8E8;
-  --color-border-dark: #DDDDDD;
+  /* 边框和分割线 - 烘焙纸与浅可可 */
+  --color-border-light: #F2E4D6;
+  --color-border-medium: #E9D6C4;
+  --color-border-dark: #DBC1AB;
   
   /* 功能色系统 */
-  --color-success: #10B981;
-  --color-success-light: #D1FAE5;
-  --color-success-soft: rgba(16, 185, 129, 0.10);
+  --color-success: #4C8B70;
+  --color-success-light: #E5F2EA;
+  --color-success-soft: rgba(76, 139, 112, 0.12);
   
-  --color-warning: #F59E0B;
-  --color-warning-light: #FEF3C7;
-  --color-warning-soft: rgba(245, 158, 11, 0.10);
+  --color-warning: #B77A2F;
+  --color-warning-light: #FFF1D7;
+  --color-warning-soft: rgba(229, 166, 79, 0.14);
   
-  --color-error: #EF4444;
-  --color-error-light: #FEE2E2;
-  --color-error-soft: rgba(239, 68, 68, 0.10);
+  --color-error: #BC5A50;
+  --color-error-light: #FCE8E2;
+  --color-error-soft: rgba(188, 90, 80, 0.10);
   
-  --color-info: #3B82F6;
-  --color-info-light: #DBEAFE;
-  --color-info-soft: rgba(59, 130, 246, 0.10);
+  --color-info: #658873;
+  --color-info-light: #EBF4EE;
+  --color-info-soft: rgba(101, 136, 115, 0.11);
 
   --toast-bg: rgba(0, 0, 0, 0.85);
   --toast-text: #FFFFFF;
   
-  /* 阴影系统 - 酷安细腻阴影 */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.05);
-  --shadow-2xl: 0 12px 40px rgba(0, 0, 0, 0.18), 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-toast: 0 8px 32px rgba(0, 0, 0, 0.25);
+  /* 阴影系统 - 午后斜阳下的暖棕柔影，不用灰黑压住奶油底色 */
+  --shadow-sm: 0 1px 3px rgba(134, 87, 58, 0.06), 0 1px 2px rgba(134, 87, 58, 0.045);
+  --shadow-md: 0 4px 14px rgba(134, 87, 58, 0.08), 0 1px 4px rgba(134, 87, 58, 0.045);
+  --shadow-lg: 0 10px 28px rgba(134, 87, 58, 0.10), 0 2px 8px rgba(134, 87, 58, 0.06);
+  --shadow-2xl: 0 18px 48px rgba(121, 72, 42, 0.15), 0 4px 16px rgba(134, 87, 58, 0.08);
+  --shadow-toast: 0 10px 34px rgba(121, 72, 42, 0.22);
   
-  /* 圆角系统 - 酷安适中圆角 */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
+  /* 圆角系统 - 柔和圆润 */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
   --radius-full: 9999px;
+
+  /* 轻量悬停底色 + 胶囊发布按钮阴影（曾被组件引用但缺失） */
+  --hover-bg-subtle: rgba(220, 143, 94, 0.10);
+  --shadow-fab: 0 14px 30px rgba(214, 112, 63, 0.30), 0 4px 12px rgba(134, 87, 58, 0.10);
+  --shadow-fab-hover: 0 18px 38px rgba(214, 112, 63, 0.36), 0 6px 16px rgba(134, 87, 58, 0.12);
   
   /* 间距系统 */
   --spacing-xs: 4px;
@@ -85,7 +92,9 @@
   --spacing-xxl: 48px;
   
   /* 字体系统 - 酷安字体层次 */
-  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  /* 标题字：保留书刊般的衬线笔意，像信纸抬头；正文用无衬线保证移动端易读 */
+  --font-display: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STZhongsong', 'SimSun', Georgia, serif;
   --font-size-xs: 12px;
   --font-size-sm: 14px;
   --font-size-md: 16px;
@@ -150,41 +159,41 @@
   
   /* 向后兼容 - 其他页面引用的变量 */
   /* ======== 模块主题色系统 ======== */
-  /* 首页：橙色暖调 */
-  --theme-home: #FF6B35;
-  --theme-home-soft: rgba(255, 107, 53, 0.08);
-  --theme-home-gradient: linear-gradient(135deg, #FF6B35 0%, #FF8A5C 100%);
+  /* 首页：朝阳赤陶杏——把社区广场照亮成清晨的街角花园 */
+  --theme-home: #C87345;
+  --theme-home-soft: rgba(228, 147, 98, 0.18);
+  --theme-home-gradient: linear-gradient(135deg, #E9915F 0%, #F3B78E 100%);
 
-  /* 互助：橙色 */
-  --theme-help: #FF6B35;
-  --theme-help-soft: rgba(255, 107, 53, 0.08);
-  --theme-help-gradient: linear-gradient(135deg, #FF6B35 0%, #FF8A5C 50%, #FFA07A 100%);
+  /* 互助：热心橘——搭把手时的爽快与温度 */
+  --theme-help: #D97745;
+  --theme-help-soft: rgba(232, 146, 91, 0.18);
+  --theme-help-gradient: linear-gradient(135deg, #E6814E 0%, #F6B58D 100%);
 
-  /* 活动：绿色调 */
-  --theme-activity: #10B981;
-  --theme-activity-soft: rgba(16, 185, 129, 0.08);
-  --theme-activity-gradient: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+  /* 活动：蜂蜜金——周末市集、户外相聚的明亮与活力 */
+  --theme-activity: #C68C43;
+  --theme-activity-soft: rgba(238, 181, 102, 0.18);
+  --theme-activity-gradient: linear-gradient(135deg, #EDB15F 0%, #F9D9A3 100%);
 
-  /* 个人中心：紫色调 */
-  --theme-profile: #8B5CF6;
-  --theme-profile-soft: rgba(139, 92, 246, 0.08);
-  --theme-profile-gradient: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+  /* 个人中心：糖炒栗子与珊瑚——被记住、被接纳的归属感 */
+  --theme-profile: #C27764;
+  --theme-profile-soft: rgba(226, 154, 134, 0.18);
+  --theme-profile-gradient: linear-gradient(135deg, #E39A84 0%, #F8CAB0 100%);
 
-  /* 老年关怀：粉色 */
-  --theme-elderly: #E91E63;
-  --theme-elderly-soft: rgba(233, 30, 99, 0.08);
-  --theme-elderly-gradient: linear-gradient(135deg, #E91E63 0%, #F48FB1 100%);
+  /* 老年关怀：柔暖珊瑚——耐心、陪伴与敬意 */
+  --theme-elderly: #DF9C8A;
+  --theme-elderly-soft: rgba(244, 180, 165, 0.16);
+  --theme-elderly-gradient: linear-gradient(135deg, #E49A83 0%, #F5C6B6 100%);
 
-  /* 消息：蓝色调 */
-  --theme-messages: #3B82F6;
-  --theme-messages-soft: rgba(59, 130, 246, 0.08);
-  --theme-messages-gradient: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
+  /* 消息：鼠尾草绿——像在阳台边低声聊天，安心、松弛、不打扰 */
+  --theme-messages: #5F947B;
+  --theme-messages-soft: rgba(132, 179, 156, 0.18);
+  --theme-messages-gradient: linear-gradient(135deg, #6FA78D 0%, #C0DDCD 100%);
 
   /* 向后兼容 */
-  --color-primary-gradient: linear-gradient(135deg, #FF6B35 0%, #FF8A5C 100%);
-  --color-primary-gradient-soft: linear-gradient(135deg, rgba(255, 107, 53, 0.08) 0%, rgba(255, 138, 92, 0.10) 100%);
-  --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.05);
-  --shadow-glow: 0 0 20px rgba(255, 107, 53, 0.12);
+  --color-primary-gradient: linear-gradient(135deg, #EC9564 0%, #D47347 100%);
+  --color-primary-gradient-soft: linear-gradient(135deg, rgba(238, 166, 118, 0.18) 0%, rgba(255, 225, 200, 0.40) 100%);
+  --shadow-hover: 0 10px 26px rgba(134, 87, 58, 0.10), 0 2px 8px rgba(134, 87, 58, 0.06);
+  --shadow-glow: 0 0 24px rgba(236, 159, 110, 0.24);
   --transition-spring: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   --transition-bounce: 350ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
   --transition-duration: 250ms;
@@ -209,7 +218,8 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
+  /* 触摸与滚轮滚动保持浏览器原生跟手；程序化平滑滚动由调用处显式指定。 */
+  scroll-behavior: auto;
   /* 移动端增强 */
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;

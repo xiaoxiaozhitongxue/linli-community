@@ -385,8 +385,8 @@ onMounted(async () => {
 }
 
 .category-shopping {
-  background: #E3F2FD;
-  color: #2196F3;
+  background: #F9F0EA;
+  color: #E18039;
 }
 
 .category-delivery {
@@ -395,8 +395,8 @@ onMounted(async () => {
 }
 
 .category-pet {
-  background: #F3E5F5;
-  color: #9C27B0;
+  background: #F5E9EB;
+  color: #B43C4C;
 }
 
 .category-help {
@@ -426,8 +426,8 @@ onMounted(async () => {
 }
 
 .status-pending {
-  background: #E3F2FD;
-  color: #1976D2;
+  background: #F9F0EA;
+  color: #D16921;
 }
 
 .status-in_progress {
@@ -436,8 +436,8 @@ onMounted(async () => {
 }
 
 .status-pending_confirm {
-  background: #F3E5F5;
-  color: #9C27B0;
+  background: #F5E9EB;
+  color: #B43C4C;
 }
 
 .status-completed {
@@ -446,8 +446,8 @@ onMounted(async () => {
 }
 
 .status-cancelled {
-  background: #ECEFF1;
-  color: #607D8B;
+  background: #F5F0ED;
+  color: #9A7B63;
 }
 
 .task-title {

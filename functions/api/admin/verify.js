@@ -5,6 +5,7 @@
 import { getDb } from '../../lib/db.js'
 import { createResponse, createErrorResponse } from '../../lib/response.js'
 import { requireAdmin } from '../../lib/auth.js'
+import { publicPhone } from '../../lib/utils.js'
 
 export async function onRequestPost(context) {
   try {
@@ -18,7 +19,8 @@ export async function onRequestPost(context) {
       user: {
         id: user.id,
         nickname: user.nickname,
-        phone: user.phone,
+        phone: publicPhone(user.phone),
+        email: user.email || null,
         role: user.role
       }
     }, '验证成功')

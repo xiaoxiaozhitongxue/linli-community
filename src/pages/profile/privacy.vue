@@ -93,7 +93,7 @@
               <AppIcon name="lock" class="setting-icon" />
               <div class="setting-text">
                 <span class="setting-name">账号安全</span>
-                <span class="setting-desc">修改密码、绑定手机等</span>
+                <span class="setting-desc">修改密码、账号安全等</span>
               </div>
             </div>
             <span class="setting-arrow">›</span>

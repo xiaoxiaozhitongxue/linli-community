@@ -71,7 +71,7 @@ interface ChatMessage {
 }
 
 const route = useRoute()
-const { user } = useAuth()
+const { user, getCurrentPhone } = useAuth()
 const statusBarHeight = ref(20)
 const chatListRef = ref<HTMLElement | null>(null)
 
@@ -151,7 +151,7 @@ const loadMessages = async () => {
   }
 
   // 回退到 localStorage
-  const stored = localStore.getArray<ChatMessage>(getChatKey(), [])
+  const stored = localStore.getArray<ChatMessage>(getChatKey(), [], getCurrentPhone() || undefined)
   if (stored.length > 0) {
     messages.value = stored
   } else {
@@ -187,7 +187,7 @@ const loadMoreMessages = async () => {
 }
 
 const saveMessages = () => {
-  localStore.setArray(getChatKey(), messages.value)
+  localStore.setArray(getChatKey(), messages.value, getCurrentPhone() || undefined)
 }
 
 const sendMessage = async () => {

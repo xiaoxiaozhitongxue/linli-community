@@ -3,6 +3,8 @@ import {
   createErrorResponse,
   getDb,
   now,
+  normalizeEmail,
+  toPublicUser,
   requireAuth
 } from '../../lib/index.js'
 
@@ -15,22 +17,7 @@ export async function onRequestGet(context) {
 
     const user = context.user
 
-    const safeUser = {
-      id: user.id,
-      phone: user.phone,
-      nickname: user.nickname,
-      avatar: user.avatar,
-      gender: user.gender,
-      birthday: user.birthday,
-      community: user.community,
-      address: user.address,
-      bio: user.bio,
-      role: user.role,
-      credit_score: user.credit_score,
-      is_verified: user.is_verified === 1,
-      created_at: user.created_at,
-      last_active_at: user.last_active_at
-    }
+    const safeUser = toPublicUser(user, true)
 
     return createResponse(safeUser, '获取用户资料成功')
   } catch (error) {
@@ -74,22 +61,7 @@ export async function onRequestPut(context) {
 
     const updatedUser = await db.get('SELECT * FROM users WHERE id = ?', [user.id])
 
-    const safeUser = {
-      id: updatedUser.id,
-      phone: updatedUser.phone,
-      nickname: updatedUser.nickname,
-      avatar: updatedUser.avatar,
-      gender: updatedUser.gender,
-      birthday: updatedUser.birthday,
-      community: updatedUser.community,
-      address: updatedUser.address,
-      bio: updatedUser.bio,
-      role: updatedUser.role,
-      credit_score: updatedUser.credit_score,
-      is_verified: updatedUser.is_verified === 1,
-      created_at: updatedUser.created_at,
-      last_active_at: updatedUser.last_active_at
-    }
+    const safeUser = toPublicUser(updatedUser, true)
 
     return createResponse(safeUser, '更新用户资料成功')
   } catch (error) {

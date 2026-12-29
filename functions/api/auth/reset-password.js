@@ -4,7 +4,8 @@ import {
   getDb,
   now,
   validateRequired,
-  validatePhone
+  isValidPassword,
+  normalizeEmail
 } from '../../lib/index.js'
 import { hashPassword, verifyPassword, requireAuth } from '../../lib/auth.js'
 
@@ -16,22 +17,25 @@ export async function onRequestPost(context) {
     }
     const { request } = context
     const body = await request.json()
-    const { oldPassword, newPassword, phone } = body
+    const { oldPassword, newPassword, email } = body
 
     // 验证必填参数
-    const missingFields = validateRequired(body, ['oldPassword', 'newPassword'])
+    const missingFields = validateRequired(body, ['oldPassword', 'newPassword', 'email'])
     if (missingFields.length > 0) {
       return createErrorResponse(400, '缺少必要参数', { missing: missingFields })
     }
 
-    // 若传入手机号，必须与当前登录用户一致
-    if (phone !== undefined && phone !== context.user.phone) {
+    // 仅支持邮箱账号；邮箱必须与当前登录用户一致。
+    if (typeof email !== 'string' || !context.user.email || normalizeEmail(email) !== normalizeEmail(context.user.email)) {
       return createErrorResponse(403, '只能重置当前登录账号的密码')
     }
 
     // 验证新密码长度
-    if (newPassword.length < 6) {
-      return createErrorResponse(400, '新密码长度至少6位')
+    if (!isValidPassword(newPassword)) {
+      return createErrorResponse(400, '新密码长度需为6-128位')
+    }
+    if (typeof oldPassword !== 'string') {
+      return createErrorResponse(400, '原密码不正确')
     }
 
     // 必须验证原密码，防止未授权账号接管（短信验证码服务接入前的安全兜底）

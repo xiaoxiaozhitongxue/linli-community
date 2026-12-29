@@ -11,7 +11,7 @@
       <div class="login-card">
         <div class="login-title">管理员登录</div>
         <div class="login-hint">请使用已认证管理员账号登录</div>
-        <input v-model="phoneInput" class="login-input" placeholder="管理员手机号" type="tel" />
+        <input v-model="emailInput" class="login-input" placeholder="管理员邮箱" type="email" autocomplete="email" inputmode="email" />
         <input v-model="passwordInput" class="login-input" placeholder="登录密码" type="password" />
         <div class="login-btn" @click="verifyAdmin">登录并验证</div>
         <div class="login-error" v-if="loginError">{{ loginError }}</div>
@@ -50,13 +50,13 @@
       <div class="section" v-if="activeSection === 'users'">
         <div class="section-header">
           <span class="section-title">用户列表（{{ users.length }}）</span>
-          <input v-model="userSearch" class="search-input" placeholder="搜索昵称/手机号" />
+          <input v-model="userSearch" class="search-input" placeholder="搜索昵称或邮箱" />
         </div>
         <div class="data-table">
           <div class="table-header">
             <span class="col-id">ID</span>
             <span class="col-name">昵称</span>
-            <span class="col-phone">手机号</span>
+            <span class="col-phone">邮箱</span>
             <span class="col-community">社区</span>
             <span class="col-role">角色</span>
             <span class="col-verified">认证</span>
@@ -66,7 +66,7 @@
             <div class="table-row" v-for="user in filteredUsers" :key="user.id">
               <span class="col-id" :title="user.id">{{ user.id.slice(0, 8) }}...</span>
               <span class="col-name">{{ user.nickname }}</span>
-              <span class="col-phone">{{ user.phone }}</span>
+              <span class="col-phone">{{ user.email || '-' }}</span>
               <span class="col-community">{{ user.community }}</span>
               <span class="col-role">{{ user.role }}</span>
               <span class="col-verified">
@@ -121,8 +121,9 @@ import { ref, computed, onMounted } from 'vue'
 import { request } from '../../utils/request'
 import { navigateBack } from '../../utils/router'
 import { onLoginSuccess } from '../../store/index'
+import { isValidEmail, normalizeAccount } from '../../utils/account'
 
-const phoneInput = ref('')
+const emailInput = ref('')
 const passwordInput = ref('')
 const isAuthenticated = ref(false)
 const loginError = ref('')
@@ -132,7 +133,8 @@ const userSearch = ref('')
 interface UserItem {
   id: string
   nickname: string
-  phone: string
+  phone?: string | null
+  email?: string | null
   community: string
   role: string
   is_verified: number
@@ -164,7 +166,7 @@ const filteredUsers = computed(() => {
   const q = userSearch.value.trim().toLowerCase()
   if (!q) return users.value
   return users.value.filter(u =>
-    u.nickname.toLowerCase().includes(q) || u.phone.includes(q)
+    u.nickname.toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)
   )
 })
 
@@ -175,10 +177,14 @@ function formatTime(ts: number): string {
 }
 
 async function verifyAdmin() {
-  const phone = phoneInput.value.trim()
+  const email = normalizeAccount(emailInput.value)
   const password = passwordInput.value
-  if (!phone || !password) {
-    loginError.value = '请输入管理员手机号和密码'
+  if (!email || !password) {
+    loginError.value = '请输入管理员邮箱和密码'
+    return
+  }
+  if (!isValidEmail(email)) {
+    loginError.value = '请输入正确的管理员邮箱'
     return
   }
   loginError.value = ''
@@ -186,7 +192,7 @@ async function verifyAdmin() {
     const loginRes = await request({
       url: '/api/auth/login',
       method: 'POST',
-      data: { phone, password },
+      data: { email, password },
       showError: false,
       showLoading: false
     })

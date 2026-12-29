@@ -28,6 +28,7 @@ export interface AuthActions {
   logout: () => void
   updateUser: (partialUser: Partial<User>) => void
   getCurrentPhone: () => string | null
+  getCurrentScope?: () => string | null
 }
 
 export type AuthStore = AuthState & AuthActions

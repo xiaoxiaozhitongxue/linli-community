@@ -5,39 +5,62 @@ import {
   generateId,
   now,
   validateRequired,
-  validatePhone,
+  validateEmail,
+  normalizeEmail,
+  isValidPassword,
+  toPublicUser,
   createToken
 } from '../../lib/index.js'
-import { hashPassword, verifyPassword } from '../../lib/auth.js'
+import { hashPassword } from '../../lib/auth.js'
 
 export async function onRequestPost(context) {
   try {
     const { request } = context
     const body = await request.json()
-    const { phone, password, nickname, community, avatar, gender } = body
-
-    // 验证必填参数
-    const missingFields = validateRequired(body, ['phone', 'password', 'nickname', 'community'])
+    const { phone, email, password, confirmPassword, nickname, community, avatar, gender } = body || {}
+    if (typeof phone === 'string' && phone.trim() !== '') {
+      return createErrorResponse(400, '仅支持邮箱注册')
+    }
+    const missingFields = validateRequired(body, ['email', 'password', 'confirmPassword', 'nickname'])
     if (missingFields.length > 0) {
       return createErrorResponse(400, '缺少必要参数', { missing: missingFields })
     }
-
-    // 验证手机号格式
-    if (!validatePhone(phone)) {
-      return createErrorResponse(400, '手机号格式不正确')
+    if (typeof email !== 'string' || typeof password !== 'string' || typeof confirmPassword !== 'string') {
+      return createErrorResponse(400, '邮箱或密码格式不正确')
+    }
+    if (typeof nickname !== 'string') {
+      return createErrorResponse(400, '昵称格式不正确')
+    }
+    if (community !== undefined && typeof community !== 'string') {
+      return createErrorResponse(400, '社区格式不正确')
+    }
+    const communityName = typeof community === 'string' && community.trim() ? community.trim() : '未选择社区'
+    if (communityName.length > 30) {
+      return createErrorResponse(400, '社区名称不能超过30个字符')
     }
 
-    // 验证密码长度
-    if (password.length < 6) {
-      return createErrorResponse(400, '密码长度至少6位')
+    const identity = normalizeEmail(email)
+    if (!validateEmail(identity)) {
+      return createErrorResponse(400, '邮箱格式不正确')
+    }
+
+    // 密码长度与二次确认；确认密码不落库。
+    if (!isValidPassword(password)) {
+      return createErrorResponse(400, '密码长度需为6-128位')
+    }
+    if (password !== confirmPassword) {
+      return createErrorResponse(400, '两次输入的密码不一致')
+    }
+    if (nickname.trim().length < 2 || nickname.trim().length > 30) {
+      return createErrorResponse(400, '昵称长度需为2-30个字符')
     }
 
     const db = getDb(context)
 
-    // 检查手机号是否已注册
-    const existingUser = await db.get('SELECT id FROM users WHERE phone = ?', [phone])
+    // 检查邮箱是否已注册（邮箱统一小写存储）
+    const existingUser = await db.get('SELECT id FROM users WHERE lower(email) = ?', [identity])
     if (existingUser) {
-      return createErrorResponse(400, '该手机号已注册')
+      return createErrorResponse(400, '该邮箱已注册')
     }
 
     // 创建用户
@@ -45,21 +68,32 @@ export async function onRequestPost(context) {
     const hashedPassword = await hashPassword(password)
     const nowTimestamp = now()
 
-    await db.insert('users', {
+    const newUser = {
       id: userId,
-      phone,
+      email: identity,
+      // 兼容历史 users.phone NOT NULL 约束；内部占位值由 publicPhone() 在出口脱敏。
+      phone: `email:${userId}`,
       password: hashedPassword,
-      nickname,
-      community,
+      nickname: nickname.trim(),
+      community: communityName,
       avatar: avatar || '',
-      gender: gender || 'other',
+      gender: ['male', 'female', 'other'].includes(gender) ? gender : 'other',
       role: 'resident',
       credit_score: 100,
       is_verified: 0,
       created_at: nowTimestamp,
       updated_at: nowTimestamp,
       last_active_at: nowTimestamp
-    })
+    }
+    try {
+      await db.insert('users', newUser)
+    } catch (error) {
+      // 唯一索引兜底并发注册，避免把数据库内部错误暴露给客户端
+      if (String(error?.message).includes('UNIQUE')) {
+        return createErrorResponse(400, '该邮箱已注册')
+      }
+      throw error
+    }
 
     // 获取创建的用户信息
     const user = await db.get('SELECT * FROM users WHERE id = ?', [userId])
@@ -67,18 +101,7 @@ export async function onRequestPost(context) {
     // 生成 token
     const token = await createToken({ userId: user.id }, context)
 
-    const safeUser = {
-      id: user.id,
-      phone: user.phone,
-      nickname: user.nickname,
-      avatar: user.avatar,
-      gender: user.gender,
-      community: user.community,
-      role: user.role,
-      credit_score: user.credit_score,
-      is_verified: user.is_verified === 1,
-      created_at: user.created_at
-    }
+    const safeUser = toPublicUser(user)
 
     return createResponse({
       token,
@@ -86,7 +109,7 @@ export async function onRequestPost(context) {
     }, '注册成功')
   } catch (error) {
     console.error('Register error:', error)
-    return createErrorResponse(500, '注册失败', error.message)
+    return createErrorResponse(500, '注册失败，请稍后重试')
   }
 }
 

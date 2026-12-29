@@ -1,5 +1,5 @@
 <template>
-  <div class="page">
+  <div class="page activities-scene">
     <NavBar title="活动中心" :fixed="true" actionText="发起活动" @action-click="goToCreate" />
 
     <!-- 筛选标签 -->
@@ -199,22 +199,22 @@ const getActivityEmoji = (category: string) => {
 
 const getActivityGradient = (category: string): string => {
   const map: Record<string, string> = {
-    sports: 'linear-gradient(135deg, #43A047, #81C784)',
-    culture: 'linear-gradient(135deg, #7B1FA2, #CE93D8)',
-    charity: 'linear-gradient(135deg, #E53935, #EF9A9A)',
-    party: 'linear-gradient(135deg, #FB8C00, #FFB74D)',
-    other: 'linear-gradient(135deg, #1E88E5, #64B5F6)'
+    sports: 'linear-gradient(140deg, #4f9e87 0%, #236b5a 100%)',
+    culture: 'linear-gradient(140deg, #C6A091 0%, #A07462 100%)',
+    charity: 'linear-gradient(140deg, #f2a082 0%, #d56552 100%)',
+    party: 'linear-gradient(140deg, #f7bd6d 0%, #e88743 100%)',
+    other: 'linear-gradient(140deg, #DBA176 0%, #C07843 100%)'
   }
-  return map[category] || 'linear-gradient(135deg, #1E88E5, #64B5F6)'
+  return map[category] || 'linear-gradient(140deg, #DBA176 0%, #C07843 100%)'
 }
 
 const getActivityCoverBg = (category: string) => {
   const map: Record<string, string> = {
     sports: '#C8E6C9',
-    culture: '#F3E5F5',
+    culture: '#F5E9EB',
     charity: '#E8F5E9',
     party: '#FFE0B2',
-    other: '#E3F2FD'
+    other: '#F9F0EA'
   }
   return map[category] || '#F5F5F0'
 }
@@ -557,7 +557,7 @@ onMounted(async () => {
 }
 
 .hot-card-category-badge.cat-culture {
-  color: #7B1FA2;
+  color: #A43742;
 }
 
 .hot-card-category-badge.cat-charity {
@@ -569,7 +569,7 @@ onMounted(async () => {
 }
 
 .hot-card-category-badge.cat-other {
-  color: #1565C0;
+  color: #CA6824;
 }
 
 .hot-card-icon {
@@ -606,7 +606,7 @@ onMounted(async () => {
 
 .hot-card-status-badge.status-completed,
 .hot-card-status-badge.status-cancelled {
-  background: rgba(139, 139, 165, 0.85);
+  background: rgba(182, 155, 140, 0.85);
   color: #fff;
 }
 
@@ -698,7 +698,7 @@ onMounted(async () => {
 }
 
 .card-category-badge.cat-culture {
-  color: #7B1FA2;
+  color: #A43742;
 }
 
 .card-category-badge.cat-charity {
@@ -710,7 +710,7 @@ onMounted(async () => {
 }
 
 .card-category-badge.cat-other {
-  color: #1565C0;
+  color: #CA6824;
 }
 
 .card-icon {
@@ -753,7 +753,7 @@ onMounted(async () => {
 
 .card-status-badge.status-completed,
 .card-status-badge.status-cancelled {
-  background: rgba(139, 139, 165, 0.88);
+  background: rgba(182, 155, 140, 0.88);
   color: #fff;
 }
 
@@ -1009,4 +1009,442 @@ onMounted(async () => {
     width: auto;
   }
 }
+
+/* ========================================
+   v4 暖纸 · 摩卡陶土：与首页统一的活动中心
+   ======================================== */
+.page {
+  background:
+    radial-gradient(900px 480px at 8% -8%, rgba(216, 155, 107, 0.16), transparent 65%),
+    radial-gradient(800px 420px at 100% 0%, rgba(194, 148, 98, 0.09), transparent 65%),
+    #F7F1E7;
+}
+
+.filter-tabs {
+  top: calc(56px + var(--safe-area-top));
+  left: 0;
+  right: 0;
+  max-width: none;
+  margin: 0;
+  padding: 12px 20px;
+  gap: 10px;
+  background: rgba(249, 244, 235, 0.90);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: none;
+  border-bottom: 1px solid rgba(116, 72, 39, 0.07);
+  border-radius: 0;
+}
+
+.filter-tab {
+  flex: 1;
+  max-width: 220px;
+  padding: 10px 0;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.80);
+  border: 1px solid rgba(116, 72, 39, 0.08);
+  color: #A48670;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.filter-tab:hover {
+  background: #FFFDF8;
+  color: #A76635;
+  border-color: rgba(155, 91, 45, 0.2);
+  transform: translateY(-1px);
+}
+
+.filter-tab.active {
+  background: linear-gradient(135deg, #673E20 0%, #A66736 100%);
+  color: #FFFDF8;
+  border-color: transparent;
+  box-shadow: 0 8px 18px -8px rgba(103, 62, 32, 0.42);
+}
+
+.content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-top: calc(132px + var(--safe-area-top));
+  box-sizing: border-box;
+}
+
+.section {
+  padding: 10px 24px;
+  margin-bottom: 14px;
+}
+
+.section-header {
+  padding: 0 0 14px 0;
+  margin-bottom: 0;
+}
+
+.section-title {
+  gap: 9px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #55341C;
+}
+
+.section-title .app-icon {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  color: #9B5B2D;
+  background: #FFF0E2;
+}
+
+.section-count {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.80);
+  border: 1px solid rgba(116, 72, 39, 0.08);
+  color: #A48670;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.hot-scroll {
+  gap: 12px;
+  padding: 2px 2px 10px;
+}
+
+.hot-card,
+.activity-card {
+  background: rgba(255, 252, 247, 0.92);
+  border: 1px solid rgba(116, 72, 39, 0.07);
+  box-shadow: 0 10px 30px rgba(116, 72, 39, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.hot-card:hover,
+.activity-card:hover {
+  border-color: rgba(155, 91, 45, 0.22);
+  box-shadow: 0 20px 40px -16px rgba(116, 72, 39, 0.20);
+  transform: translateY(-4px);
+}
+
+.hot-card:active,
+.activity-card:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.hot-card {
+  width: 192px;
+  padding: 6px;
+  border-radius: 24px;
+}
+
+.hot-card-cover,
+.card-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hot-card-cover {
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+}
+
+.card-cover {
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+.hot-card-cover::after,
+.card-cover::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 130px;
+  height: 130px;
+  right: -38px;
+  bottom: -56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: -62px -30px 0 18px rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.hot-card-category-badge,
+.card-category-badge {
+  background: rgba(255, 250, 243, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(116, 72, 39, 0.1);
+}
+
+.hot-card-category-badge {
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+}
+
+.card-category-badge {
+  top: 12px;
+  left: 12px;
+  gap: 5px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.3;
+}
+
+.hot-card-category-badge.cat-sports,
+.card-category-badge.cat-sports { color: #3f6b5a; }
+.hot-card-category-badge.cat-culture,
+.card-category-badge.cat-culture { color: #8F5F69; }
+.hot-card-category-badge.cat-charity,
+.card-category-badge.cat-charity { color: #a65046; }
+.hot-card-category-badge.cat-party,
+.card-category-badge.cat-party { color: #94602a; }
+.hot-card-category-badge.cat-other,
+.card-category-badge.cat-other { color: #957258; }
+
+.hot-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  color: #FFFDF8;
+  background: rgba(255, 255, 255, 0.17);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.hot-card-body {
+  padding: 11px 10px 9px;
+}
+
+.hot-card-title {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #55341C;
+  letter-spacing: -0.01em;
+}
+
+.hot-card-meta-item {
+  font-size: 11.5px;
+  color: #A48670;
+}
+
+.hot-card-status-badge,
+.card-status-badge {
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 8px rgba(116, 72, 39, 0.12);
+}
+
+.hot-card-status-badge {
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+}
+
+.hot-card-status-badge.status-upcoming,
+.card-status-badge.status-upcoming { background: rgba(255, 250, 243, 0.94); color: #a85028; }
+.hot-card-status-badge.status-ongoing,
+.card-status-badge.status-ongoing { background: rgba(242, 248, 243, 0.94); color: #1a755f; }
+.hot-card-status-badge.status-completed,
+.hot-card-status-badge.status-cancelled,
+.card-status-badge.status-completed,
+.card-status-badge.status-cancelled { background: rgba(245, 241, 234, 0.92); color: #6c7b72; }
+
+.activity-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+
+.activity-card {
+  border-radius: 24px;
+}
+
+.card-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 20px;
+  color: #FFFDF8;
+  background: rgba(255, 255, 255, 0.17);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: transform 0.25s ease;
+}
+
+.activity-card:hover .card-icon {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+.card-body {
+  padding: 16px 18px 18px;
+}
+
+.card-title {
+  margin: 0 0 12px 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: #55341C;
+}
+
+.card-info-list {
+  gap: 8px;
+  padding-bottom: 14px;
+}
+
+.card-info-item {
+  gap: 7px;
+  font-size: 13px;
+  color: #A48670;
+}
+
+.card-info-item .app-icon {
+  color: #9B5B2D;
+  opacity: 0.85;
+}
+
+.card-footer {
+  padding-top: 14px;
+  border-top-color: rgba(116, 72, 39, 0.08);
+}
+
+.card-participants {
+  gap: 5px;
+  font-size: 12.5px;
+  color: #A48670;
+}
+
+.card-participants .app-icon {
+  color: #9B5B2D;
+}
+
+.card-join-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #D15E30 0%, #F2915E 100%);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 18px -8px rgba(209, 94, 48, 0.50);
+}
+
+.card-join-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px -8px rgba(155, 91, 45, 0.65);
+}
+
+.card-join-btn.joined {
+  background: #F9F3EF;
+  color: #9B5B2D;
+  box-shadow: none;
+}
+
+.card-join-btn.full {
+  background: #F9F3EF;
+  color: #a36a22;
+  box-shadow: none;
+}
+
+.card-join-btn.ended {
+  background: #F7F1ED;
+  color: #A48670;
+  box-shadow: none;
+}
+
+.load-more,
+.no-more {
+  padding: 28px 20px;
+  color: #A48670;
+  font-size: 13px;
+}
+
+.load-more span {
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.80);
+  border: 1px solid rgba(116, 72, 39, 0.09);
+  color: #A66736;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(116, 72, 39, 0.05);
+}
+
+.load-more span:hover {
+  background: #FFFDF8;
+}
+
+.safe-area-bottom {
+  height: calc(112px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .filter-tabs {
+    padding: 12px 28px;
+    justify-content: center;
+  }
+
+  .section {
+    padding: 10px 28px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .filter-tabs {
+    left: var(--nav-sidebar-width, 0px);
+  }
+}
+
+@media (max-width: 560px) {
+  .filter-tabs {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .filter-tab {
+    padding: 9px 0;
+    font-size: 13px;
+  }
+
+  .content {
+    padding-top: calc(126px + var(--safe-area-top));
+  }
+
+  .section {
+    padding: 8px 16px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: 21px;
+  }
+
+  .hot-scroll {
+    margin: 0 -16px;
+    padding: 2px 16px 12px;
+  }
+
+  .hot-card {
+    width: 184px;
+  }
+
+  .activity-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
 </style>
+
+<style scoped src="../../styles/community-v6.css"></style>

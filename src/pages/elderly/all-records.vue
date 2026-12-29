@@ -79,6 +79,6 @@ onMounted(() => {
 .record-status { font-size: 12px; padding: 4px 10px; border-radius: 10px; flex-shrink: 0; }
 .status-completed { background: #E8F5E9; color: #4CAF50; }
 .status-ongoing { background: #FFF3E0; color: #FF9800; }
-.status-pending { background: #E3F2FD; color: #2196F3; }
+.status-pending { background: #F9F0EA; color: #E18039; }
 .empty { text-align: center; color: var(--color-text-muted); padding-top: 60px; font-size: 14px; }
 </style>

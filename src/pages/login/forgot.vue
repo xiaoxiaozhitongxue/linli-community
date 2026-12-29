@@ -19,34 +19,36 @@
         </div>
       </div>
 
-      <!-- 步骤1：验证手机号 -->
+      <!-- 步骤1：核对当前账号邮箱 -->
       <div v-if="step === 1" class="form-card">
         <div class="card-header">
           <h2 class="card-title">验证身份</h2>
-          <p class="card-desc">请输入当前已登录账号的手机号（短信验证码服务暂未接入，需凭原密码修改）</p>
+          <p class="card-desc">请输入当前已登录账号的邮箱，核对通过后凭原密码设置新密码</p>
         </div>
 
-        <div class="input-group" :class="{ error: phoneError }">
-          <label class="input-label">手机号</label>
-          <div class="input-wrapper" :class="{ focused: phoneFocused }">
+        <div class="input-group" :class="{ error: emailError }">
+          <label class="input-label">账号邮箱</label>
+          <div class="input-wrapper" :class="{ focused: emailFocused }">
             <input
-              v-model="phone"
-              type="tel"
-              maxlength="11"
-              placeholder="请输入注册手机号"
-              @focus="phoneFocused = true"
-              @blur="phoneFocused = false"
-              @input="onPhoneInput"
+              v-model="accountEmail"
+              type="email"
+              maxlength="254"
+              autocomplete="email"
+              inputmode="email"
+              placeholder="请输入当前账号的注册邮箱"
+              @focus="emailFocused = true"
+              @blur="emailFocused = false"
+              @input="onEmailInput"
               class="input-field"
             />
           </div>
-          <span v-if="phoneError" class="error-text">{{ phoneError }}</span>
+          <span v-if="emailError" class="error-text">{{ emailError }}</span>
         </div>
 
         <div
           class="submit-btn"
-          :class="{ disabled: !phoneValid }"
-          @click="handleVerifyPhone"
+          :class="{ disabled: !emailValid }"
+          @click="handleVerifyEmail"
         >
           <span>下一步</span>
         </div>
@@ -67,7 +69,8 @@
               v-model="oldPassword"
               :type="showOldPassword ? 'text' : 'password'"
               placeholder="请输入当前账号的原密码"
-              maxlength="20"
+              maxlength="128"
+              autocomplete="current-password"
               @focus="oldPasswordFocused = true"
               @blur="oldPasswordFocused = false"
               @input="oldPasswordError = ''"
@@ -88,7 +91,8 @@
               v-model="newPassword"
               :type="showNewPassword ? 'text' : 'password'"
               placeholder="请输入新密码（至少6位）"
-              maxlength="20"
+              maxlength="128"
+              autocomplete="new-password"
               @focus="newPasswordFocused = true"
               @blur="newPasswordFocused = false"
               @input="newPasswordError = ''"
@@ -109,7 +113,8 @@
               v-model="confirmPassword"
               :type="showConfirmPassword ? 'text' : 'password'"
               placeholder="请再次输入新密码"
-              maxlength="20"
+              maxlength="128"
+              autocomplete="new-password"
               @focus="confirmPasswordFocused = true"
               @blur="confirmPasswordFocused = false"
               @input="confirmPasswordError = ''"
@@ -146,14 +151,15 @@ import { post } from '../../utils/request'
 import NavBar from '../../components/NavBar.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import { getCurrentUser } from '../../store/index'
+import { isValidEmail, normalizeAccount } from '../../utils/account'
 
 // 步骤
 const step = ref(1)
 
 // 步骤1 数据
-const phone = ref('')
-const phoneFocused = ref(false)
-const phoneError = ref('')
+const accountEmail = ref('')
+const emailFocused = ref(false)
+const emailError = ref('')
 
 // 步骤2 数据
 const oldPassword = ref('')
@@ -171,36 +177,38 @@ const confirmPasswordError = ref('')
 const isLoadingStep2 = ref(false)
 
 // 验证
-const phoneValid = computed(() => phone.value.length === 11 && /^1[3-9]\d{9}$/.test(phone.value))
-const newPasswordValid = computed(() => newPassword.value.length >= 6)
+const emailValid = computed(() => isValidEmail(accountEmail.value))
+const newPasswordValid = computed(() => newPassword.value.length >= 6 && newPassword.value.length <= 128)
 const confirmPasswordValid = computed(() => confirmPassword.value === newPassword.value && confirmPassword.value.length > 0)
 const canReset = computed(() => oldPassword.value.length > 0 && newPasswordValid.value && confirmPasswordValid.value && !isLoadingStep2.value)
 
-// 手机号输入
-const onPhoneInput = () => {
-  phone.value = phone.value.replace(/\D/g, '')
-  if (phoneError.value) phoneError.value = ''
+// 账号邮箱输入
+const onEmailInput = () => {
+  if (emailError.value) emailError.value = ''
 }
 
-// 步骤1：验证手机号属于当前登录账号
-const handleVerifyPhone = () => {
-  phoneError.value = ''
+// 步骤1：核对邮箱属于当前登录账号
+const handleVerifyEmail = () => {
+  emailError.value = ''
 
-  if (!phone.value) {
-    phoneError.value = '请输入手机号'
+  if (!accountEmail.value.trim()) {
+    emailError.value = '请输入账号邮箱'
     return
   }
-  if (!phoneValid.value) {
-    phoneError.value = '手机号格式不正确'
+  if (!emailValid.value) {
+    emailError.value = '邮箱格式不正确'
     return
   }
 
   const currentUser = getCurrentUser()
-  if (!currentUser || currentUser.phone !== phone.value) {
-    phoneError.value = '请先登录该账号，再凭原密码修改密码（短信验证码重置暂未开放）'
+  const account = normalizeAccount(accountEmail.value)
+  const matchesCurrent = !!currentUser && !!currentUser.email && normalizeAccount(currentUser.email) === account
+  if (!matchesCurrent) {
+    emailError.value = '请输入当前登录账号的邮箱，再凭原密码修改密码'
     return
   }
 
+  accountEmail.value = account
   // 验证通过，进入步骤2
   step.value = 2
 }
@@ -219,8 +227,8 @@ const handleResetPassword = async () => {
     newPasswordError.value = '请输入新密码'
     return
   }
-  if (newPassword.value.length < 6) {
-    newPasswordError.value = '新密码至少6位'
+  if (newPassword.value.length < 6 || newPassword.value.length > 128) {
+    newPasswordError.value = '新密码长度需为6-128位'
     return
   }
   if (!confirmPassword.value) {
@@ -235,11 +243,12 @@ const handleResetPassword = async () => {
   try {
     isLoadingStep2.value = true
 
-    await post('/api/auth/reset-password', {
-      phone: phone.value,
+    const payload = {
       oldPassword: oldPassword.value,
-      newPassword: newPassword.value
-    }, { showError: true })
+      newPassword: newPassword.value,
+      email: normalizeAccount(accountEmail.value)
+    }
+    await post('/api/auth/reset-password', payload, { showError: true })
 
     toastSuccess('密码重置成功')
     setTimeout(() => {

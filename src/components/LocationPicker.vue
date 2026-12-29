@@ -82,6 +82,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import AppIcon from './AppIcon.vue'
 import type { LocationForm } from '../types/location'
 import { useLocationForm } from '../composables/useLocationForm'
 import { getLocation } from '../utils/location'

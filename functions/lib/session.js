@@ -4,15 +4,19 @@ const TOKEN_EXPIRE = 7 * 24 * 60 * 60
 
 // 未配置 JWT_SECRET 时生成进程级随机密钥，避免硬编码密钥可被任意伪造 Token。
 // 生产环境请在 Cloudflare Pages 环境变量中配置 JWT_SECRET。
-const RUNTIME_SECRET = Array.from(crypto.getRandomValues(new Uint8Array(32)))
-  .map(b => b.toString(16).padStart(2, '0'))
-  .join('')
+let runtimeSecret = ''
 
 function getJwtSecret(context) {
   if (context && context.env && context.env.JWT_SECRET) {
     return context.env.JWT_SECRET
   }
-  return RUNTIME_SECRET
+  // Workers 禁止在模块全局作用域生成随机数，延迟到请求处理时创建。
+  if (!runtimeSecret) {
+    runtimeSecret = Array.from(crypto.getRandomValues(new Uint8Array(32)))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('')
+  }
+  return runtimeSecret
 }
 
 function base64UrlEncode(str) {

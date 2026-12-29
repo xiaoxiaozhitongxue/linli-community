@@ -505,8 +505,8 @@ const getStatusName = (status: string) => {
 }
 
 .status-pending {
-  background: #E3F2FD;
-  color: #2196F3;
+  background: #F9F0EA;
+  color: #E18039;
 }
 
 /* 志愿者招募 */

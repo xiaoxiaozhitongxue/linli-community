@@ -340,7 +340,7 @@ function setupRouteGuard(router: any) {
 
 /**
  * 获取当前用户的专属存储键
- * 根据登录用户的手机号构建独立的存储键，确保多账号数据隔离
+ * 根据登录账号（手机号 / 邮箱 / 用户 ID）构建独立存储键，确保多账号数据隔离
  * @param baseKey 基础存储键名
  * @returns 用户专属的存储键名 {baseKey}_{phone}，未登录时返回 baseKey
  */
@@ -349,8 +349,11 @@ export function getUserStorageKey(baseKey: string): string {
     const userInfoStr = localStorage.getItem('userInfo')
     if (userInfoStr) {
       const userInfo = JSON.parse(userInfoStr)
-      if (userInfo && userInfo.phone) {
-        return `${baseKey}_${userInfo.phone}`
+      const scope = userInfo?.phone
+        || (typeof userInfo?.email === 'string' ? userInfo.email.trim().toLowerCase() : '')
+        || userInfo?.id
+      if (scope) {
+        return `${baseKey}_${scope}`
       }
     }
   } catch (e) {

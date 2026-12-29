@@ -28,11 +28,13 @@ export function usePosts() {
 
       currentPage.value = page
       hasMore.value = page < response.total_pages
+      return true
     } catch (err) {
       if (isRefresh) {
         error.value = '加载失败，请稍后重试'
       }
       console.error('获取动态失败:', err)
+      return false
     } finally {
       loading.value = false
     }
@@ -46,7 +48,7 @@ export function usePosts() {
 
   async function refreshPosts() {
     hasMore.value = true
-    await fetchPosts(1, true)
+    return await fetchPosts(1, true)
   }
 
   async function likePost(post: Post) {

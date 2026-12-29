@@ -19,12 +19,11 @@ const AMAP_KEY: string = (import.meta as any).env?.VITE_AMAP_KEY || ''
 const AMAP_SECURITY: string = (import.meta as any).env?.VITE_AMAP_SECURITY || ''
 const BAIDU_KEY: string = (import.meta as any).env?.VITE_BAIDU_KEY || ''
 
-// 是否允许发起外部逆地理编码请求（Nominatim / 高德 / 百度）。
-// 仅在已配置任一地图 key，或显式开启了 VITE_ENABLE_EXTERNAL_GEOCODE 时才允许；
-// 否则完全走本地社区坐标兜底，避免「未配置 key 却静默向外部服务发请求」。
+// 浏览器 Geolocation 只返回经纬度，必须经过逆地理编码才能得到城市/区县。
+// 默认使用无需密钥的公共逆地理服务；如部署环境不允许向第三方发送坐标，
+// 可显式设置 VITE_ENABLE_EXTERNAL_GEOCODE=false 关闭（关闭后不再伪造最近城市）。
 const ALLOW_EXTERNAL_GEOCODE: boolean =
-  !!(AMAP_KEY || BAIDU_KEY) ||
-  (import.meta as any).env?.VITE_ENABLE_EXTERNAL_GEOCODE === 'true'
+  (import.meta as any).env?.VITE_ENABLE_EXTERNAL_GEOCODE !== 'false'
 
 // 引擎优先级：高德 > 百度 > 浏览器
 type Engine = 'amap' | 'baidu' | 'browser'
@@ -125,6 +124,56 @@ function pickCommunityByKeywords(city: string, district: string): CommunityPrese
     )
   )
   return keywordHit || null
+}
+
+type ReverseGeocodeResult = { city: string; district: string; address: string }
+
+function cleanAreaName(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+/** 将 BigDataCloud 的行政区字段整理为首页需要的市/区县（zh-Hans 返回简体中文）。 */
+export function parseBigDataCloudAddress(data: any): ReverseGeocodeResult {
+  const city = cleanAreaName(data?.city)
+  const district = cleanAreaName(data?.locality) || cleanAreaName(data?.cityDistrict)
+  const province = cleanAreaName(data?.principalSubdivision)
+  if (!city && !district) return { city: '', district: '', address: '' }
+
+  // 直辖市的省级与市级同名，避免拼接出「北京市 北京市 东城区」。
+  const address = [province, city, district]
+    .filter((part, index, list) => part && list.indexOf(part) === index)
+    .join(' ')
+  return { city, district, address }
+}
+
+/**
+ * 将真实经纬度解析为可展示的行政区。
+ * BigDataCloud 为免密钥客户端接口（支持跨域）；失败时再尝试 Nominatim。
+ * 返回空字段表示解析失败，由上层展示「当前位置/点击定位」，绝不使用预设社区猜测。
+ */
+export async function reverseGeocodeCoords(lat: number, lng: number): Promise<ReverseGeocodeResult> {
+  const empty: ReverseGeocodeResult = { city: '', district: '', address: '' }
+  if (!ALLOW_EXTERNAL_GEOCODE || !Number.isFinite(lat) || !Number.isFinite(lng)) return empty
+
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 5000)
+  try {
+    const url =
+      'https://api.bigdatacloud.net/data/reverse-geocode-client' +
+      `?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}` +
+      '&localityLanguage=zh-Hans'
+    const resp = await fetch(url, { signal: controller.signal, cache: 'no-store' })
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+    const data = await resp.json()
+    const parsed = parseBigDataCloudAddress(data)
+    if (parsed.city || parsed.district) return parsed
+  } catch (e: any) {
+    console.warn('[location][BigDataCloud] 逆地理编码失败：', e?.message || e)
+  } finally {
+    clearTimeout(timeoutId)
+  }
+
+  return nominatimReverseGeocode(lat, lng)
 }
 
 // ======= 浏览器 Geolocation 原始定位 ========================================
@@ -352,12 +401,8 @@ async function locateByBaidu(): Promise<LocationResult> {
 async function locateByBrowser(): Promise<LocationResult> {
   const coords = await browserGetCoords()
 
-  // 仅在允许外部 geocode 时才调用 Nominatim；否则直接走本地社区坐标兜底，
-  // 避免「未配置 key 却静默向外部服务发请求」。
-  let regeo = { city: '', district: '', address: '' }
-  if (ALLOW_EXTERNAL_GEOCODE) {
-    regeo = await nominatimReverseGeocode(coords.latitude, coords.longitude)
-  }
+  // 不再用预设社区坐标代替真实位置：解析失败时只保留真实坐标并让 UI 如实提示。
+  const regeo = await reverseGeocodeCoords(coords.latitude, coords.longitude)
   console.log('[location][browser] 原始坐标 + 逆地理结果:', regeo, coords)
 
   if (regeo.city || regeo.district) {
@@ -368,19 +413,17 @@ async function locateByBrowser(): Promise<LocationResult> {
       city: regeo.city,
       district: regeo.district,
       address: regeo.address || `${regeo.city} ${regeo.district}`,
-      community: `${regeo.city}${regeo.district}`,
+      community: [regeo.city, regeo.district].filter(Boolean).join(' '),
       provider: 'browser',
     }
   }
-  // Nominatim 也失败时再回退到社区列表最近社区
-  const nearest = findNearestCommunity(coords.latitude, coords.longitude)
   return {
     longitude: coords.longitude,
     latitude: coords.latitude,
-    city: nearest.city || '',
-    district: nearest.district || '',
-    address: `${nearest.city || ''} · ${nearest.district || ''} · ${nearest.name}附近`,
-    community: nearest.name,
+    city: '',
+    district: '',
+    address: '',
+    community: '',
     provider: 'browser',
   }
 }
@@ -397,9 +440,9 @@ export async function getLocation(options: { forceRefresh?: boolean } = {}): Pro
   // 定位时不显示 toast 提示，静默定位，避免闪烁
   // 用户可在地址栏看到定位状态变化
 
-  // 顶层 Promise.race 超时保护（15秒），无论哪个引擎都不能永远挂起
+  // 顶层 Promise.race 超时保护（24秒），覆盖定位 + 两级逆地理编码的总预算
   const overallTimeout = new Promise<LocationResult>((_, reject) => {
-    setTimeout(() => reject(new Error('定位超时（15秒未完成），请点击定位按钮重试')), 15000)
+    setTimeout(() => reject(new Error('定位超时（24秒未完成），请点击定位按钮重试')), 24000)
   })
 
   const actualWork = (async (): Promise<LocationResult> => {
@@ -438,7 +481,7 @@ export function getLastLocation(): LocationResult | null {
 // 展示给用户的社区名：优先用真实地理编码返回的城市+区域，避免被默认社区名（如"阳光社区"）覆盖
 export function pickDisplayCommunity(
   result: LocationResult,
-  registeredCommunity?: string | null
+  _registeredCommunity?: string | null
 ): string {
   // 1. 优先：逆地理编码返回的真实"市+区"
   if (result.city && result.district) {
@@ -453,12 +496,8 @@ export function pickDisplayCommunity(
   if (result.address && result.address.trim()) {
     return result.address
   }
-  // 2. 次要：用户注册时的社区名
-  if (registeredCommunity && registeredCommunity.trim()) {
-    return registeredCommunity
-  }
-  // 3. 兜底：预设社区
-  return result.community || '未知社区'
+  // 2. 真实坐标已获取但地址解析不可用时，只做诚实提示；不用注册社区/预设社区冒充当前位置。
+  return result.community?.trim() || '当前位置'
 }
 
 // ======= 免费逆地理编码：OpenStreetMap Nominatim（无需 API key，HTTP(S)）=======

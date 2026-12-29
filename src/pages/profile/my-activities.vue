@@ -254,7 +254,7 @@ const getStatusText = (status: string) => getActivityStatusLabel(status)
 }
 
 .activity-status.upcoming {
-  background: #2196F3;
+  background: #E18039;
 }
 
 .activity-status.ongoing {
@@ -352,13 +352,13 @@ const getStatusText = (status: string) => getActivityStatusLabel(status)
 }
 
 .action-tag.sports {
-  background: #E3F2FD;
-  color: #2196F3;
+  background: #F9F0EA;
+  color: #E18039;
 }
 
 .action-tag.culture {
-  background: #F3E5F5;
-  color: #9C27B0;
+  background: #F5E9EB;
+  color: #B43C4C;
 }
 
 .action-tag.charity {

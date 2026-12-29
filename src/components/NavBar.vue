@@ -82,8 +82,10 @@ function handleBack() {
 <style scoped>
 .navbar {
   width: 100%;
-  background: #FFFFFF;
-  border-bottom: 1px solid #F0F0F0;
+  background: rgba(249, 244, 235, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(230, 220, 204, 0.78);
 }
 
 .navbar--fixed {
@@ -104,21 +106,22 @@ function handleBack() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 44px;
-  padding: 0 var(--spacing-lg, 16px);
+  gap: 8px;
+  height: 56px;
+  padding: 0 20px;
   padding-top: env(safe-area-inset-top, 0px);
 }
 
 .navbar-inner--custom {
   height: auto;
-  min-height: 44px;
-  padding: env(safe-area-inset-top, 0px) var(--spacing-lg, 16px) 4px;
+  min-height: 52px;
+  padding: env(safe-area-inset-top, 0px) 20px 4px;
 }
 
 .navbar-side {
   display: flex;
   align-items: center;
-  min-width: 44px;
+  min-width: 38px;
 }
 
 .navbar-side-left {
@@ -130,35 +133,41 @@ function handleBack() {
 }
 
 .navbar-back {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #111111;
-  transition: opacity var(--transition-fast);
+  color: #55341C;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(231, 222, 209, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(31, 43, 38, 0.05);
+  transition: background var(--transition-fast), transform var(--transition-fast);
 }
 
 .navbar-back:hover {
-  opacity: 0.6;
+  background: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 .navbar-back:active {
-  opacity: 0.4;
+  transform: scale(0.95);
 }
 
 .navbar-title {
   flex: 1;
-  text-align: center;
+  text-align: left;
   overflow: hidden;
-  padding: 0 4px;
+  padding: 0 2px;
 }
 
 .navbar-title-text {
-  font-size: 17px;
-  font-weight: 700;
-  color: #111111;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #55341C;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -166,14 +175,20 @@ function handleBack() {
 }
 
 .navbar-action {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-primary);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #C9572A, #F38F59);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(201, 87, 42, 0.26);
 }
 
 .navbar-action:active {
-  opacity: 0.6;
+  transform: scale(0.96);
 }
 </style>
+
+<style scoped src="../styles/nav-v6.css"></style>

@@ -2,44 +2,47 @@ import {
   createResponse,
   createErrorResponse,
   getDb,
-  generateId,
   now,
   validateRequired,
-  validatePhone,
+  validateEmail,
+  normalizeEmail,
+  toPublicUser,
   createToken
 } from '../../lib/index.js'
-import { hashPassword, verifyPassword } from '../../lib/auth.js'
+import { verifyPassword } from '../../lib/auth.js'
 
 export async function onRequestPost(context) {
   try {
     const { request } = context
     const body = await request.json()
-    const { phone, password } = body
+    const { email, password } = body || {}
+    const emailValue = typeof email === 'string' ? email.trim() : ''
+    const passwordValue = typeof password === 'string' ? password : ''
 
     // 验证必填参数
-    const missingFields = validateRequired(body, ['phone', 'password'])
+    const missingFields = validateRequired({ email: emailValue, password: passwordValue }, ['email', 'password'])
     if (missingFields.length > 0) {
-      return createErrorResponse(400, '缺少必要参数', { missing: missingFields })
+      return createErrorResponse(400, '请输入邮箱和密码')
     }
 
-    // 验证手机号格式
-    if (!validatePhone(phone)) {
-      return createErrorResponse(400, '手机号格式不正确')
+    // 登录仅支持邮箱 + 密码；手机号不再作为登录方式。
+    const identity = normalizeEmail(emailValue)
+    if (!validateEmail(identity)) {
+      return createErrorResponse(400, '请输入正确的邮箱地址')
     }
 
     const db = getDb(context)
 
     // 查找用户
-    const user = await db.get('SELECT * FROM users WHERE phone = ?', [phone])
-
-    if (!user) {
-      return createErrorResponse(401, '手机号或密码错误')
-    }
+    const user = await db.get('SELECT * FROM users WHERE lower(email) = ?', [identity])
+    const invalidMessage = '账号或密码错误'
+    if (!user) return createErrorResponse(401, invalidMessage)
 
     // 验证密码
-    const isValid = await verifyPassword(password, user.password)
+    if (passwordValue.length > 128) return createErrorResponse(401, invalidMessage)
+    const isValid = await verifyPassword(passwordValue, user.password)
     if (!isValid) {
-      return createErrorResponse(401, '手机号或密码错误')
+      return createErrorResponse(401, invalidMessage)
     }
 
     // 更新最后活跃时间
@@ -50,22 +53,7 @@ export async function onRequestPost(context) {
     // 生成 token
     const token = await createToken({ userId: user.id }, context)
 
-    const safeUser = {
-      id: user.id,
-      phone: user.phone,
-      nickname: user.nickname,
-      avatar: user.avatar,
-      gender: user.gender,
-      birthday: user.birthday,
-      community: user.community,
-      address: user.address,
-      bio: user.bio,
-      role: user.role,
-      credit_score: user.credit_score,
-      is_verified: user.is_verified === 1,
-      created_at: user.created_at,
-      last_active_at: user.last_active_at
-    }
+    const safeUser = toPublicUser(user, true)
 
     return createResponse({
       token,
@@ -73,7 +61,7 @@ export async function onRequestPost(context) {
     }, '登录成功')
   } catch (error) {
     console.error('Login error:', error)
-    return createErrorResponse(500, '登录失败', error.message)
+    return createErrorResponse(500, '登录失败，请稍后重试')
   }
 }
 

@@ -1,0 +1,240 @@
+/* 暖阳邻里 v7.1 · 健康打卡：鼠尾草绿的晨间健康卡，把照料自己变成一件松弛的小事 */
+.page {
+  min-height: 100vh;
+  color: #4F4238;
+  background:
+    radial-gradient(820px 420px at 96% -4%, rgba(255, 190, 139, 0.25), transparent 65%),
+    radial-gradient(780px 440px at 2% 1%, rgba(199, 228, 209, 0.42), transparent 68%),
+    linear-gradient(180deg, #FFFCF6 0%, #FCF9EF 58%, #FFFDF8 100%);
+}
+
+.health-header {
+  background: transparent;
+}
+
+.health-header :deep(.navbar) {
+  background: rgba(255, 252, 246, 0.80) !important;
+  border-bottom: 1px solid rgba(242, 231, 222, 0.82) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.health-header :deep(.navbar-title-text) {
+  color: #784B27 !important;
+  font-family: var(--font-display, 'Noto Serif SC', 'Songti SC', serif);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.content {
+  max-width: 980px;
+  padding: 26px 20px 0;
+  gap: 22px;
+}
+
+.stats-card {
+  gap: 26px;
+  padding: 30px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 34px;
+  background:
+    radial-gradient(circle at 91% 7%, rgba(255, 255, 255, 0.38) 0 7%, transparent 32%),
+    radial-gradient(260px 210px at 103% 106%, rgba(255, 204, 150, 0.68), transparent 74%),
+    linear-gradient(124deg, #96C9B0 0%, #C9E6D6 48%, #F6F4D9 100%);
+  box-shadow: 0 18px 38px rgba(86, 141, 116, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+.stats-card::before {
+  top: -56px;
+  right: -40px;
+  width: 190px;
+  height: 190px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 0 24px rgba(255, 255, 255, 0.11), 0 0 0 50px rgba(255, 255, 255, 0.065);
+}
+
+.stats-card::after {
+  left: 26%;
+  bottom: -86px;
+  width: 190px;
+  height: 190px;
+  background: rgba(255, 255, 255, 0.19);
+}
+
+.stats-eyebrow {
+  gap: 6px;
+  color: #295A48;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.stats-caption {
+  color: rgba(42, 76, 62, 0.90);
+  font-family: var(--font-display, 'Noto Serif SC', 'Songti SC', serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.55;
+}
+
+.stats-body .stat-value {
+  margin-bottom: 9px;
+  color: #234E40;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-shadow: none;
+}
+
+.stats-body .stat-item:first-child .stat-value {
+  color: #B75833;
+}
+
+.stats-body .stat-label {
+  color: #416A59;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stats-body .stat-divider {
+  height: 56px;
+  background: rgba(45, 97, 77, 0.16);
+}
+
+.check-section {
+  margin-top: 0;
+}
+
+.check-card {
+  padding: 30px 26px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  border-radius: 34px;
+  background: rgba(255, 253, 248, 0.90);
+  box-shadow: 0 16px 36px rgba(174, 125, 87, 0.11), inset 0 1px 0 #FFFFFF;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.today-status {
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  color: #B4582A;
+  background: #FFF0E3;
+  border: 1px solid rgba(234, 149, 99, 0.24);
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: #F18B54;
+  box-shadow: 0 0 0 4px rgba(241, 139, 84, 0.16);
+}
+
+.today-status.checked {
+  color: #2B6E55;
+  background: #E4F2EA;
+  border-color: rgba(85, 151, 122, 0.25);
+}
+
+.today-status.checked .status-dot {
+  background: #3C8B6D;
+  box-shadow: 0 0 0 4px rgba(60, 139, 109, 0.15);
+}
+
+.check-tip {
+  margin: 16px 0 24px;
+  color: #3D4138;
+  font-family: var(--font-display, 'Noto Serif SC', 'Songti SC', serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.check-action::before {
+  width: 190px;
+  height: 190px;
+  border: 1.5px dashed rgba(75, 145, 115, 0.38);
+}
+
+.check-btn {
+  width: 162px;
+  height: 162px;
+  color: #422215;
+  background: radial-gradient(circle at 32% 26%, #FFD7B5 0%, #FFB181 44%, #F18A55 100%);
+  font-family: var(--font-display, 'Noto Serif SC', 'Songti SC', serif);
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 0 rgba(255, 247, 234, 0.32);
+  box-shadow: 0 18px 34px rgba(216, 106, 50, 0.29), inset 0 2px 0 rgba(255, 249, 238, 0.55);
+}
+
+.check-btn::after {
+  inset: 9px;
+  border-color: rgba(255, 251, 244, 0.46);
+}
+
+.check-btn:hover:not(:disabled) {
+  box-shadow: 0 22px 40px rgba(216, 106, 50, 0.34), inset 0 2px 0 rgba(255, 249, 238, 0.58);
+}
+
+.check-btn:active:not(:disabled) {
+  box-shadow: 0 10px 22px rgba(216, 106, 50, 0.25), inset 0 2px 0 rgba(255, 249, 238, 0.5);
+}
+
+.check-btn.checked {
+  color: #174936;
+  background: radial-gradient(circle at 32% 26%, #E6F6EC 0%, #A9DBC2 46%, #65AD8F 100%);
+  box-shadow: 0 16px 30px rgba(67, 139, 108, 0.24), inset 0 2px 0 rgba(255, 255, 255, 0.46);
+  font-size: 19px;
+}
+
+.check-footnote {
+  color: #8A776B;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 520px) {
+  .content {
+    padding: 16px 14px 0;
+    gap: 16px;
+  }
+
+  .stats-card,
+  .check-card {
+    border-radius: 30px;
+  }
+
+  .stats-card {
+    padding: 25px 21px;
+    gap: 22px;
+  }
+
+  .stats-caption {
+    font-size: 16px;
+  }
+
+  .stats-body .stat-value {
+    font-size: 46px;
+  }
+
+  .check-btn {
+    width: 154px;
+    height: 154px;
+    font-size: 20px;
+  }
+
+  .check-action::before {
+    width: 180px;
+    height: 180px;
+  }
+}

@@ -51,13 +51,13 @@
           <span class="action-text">发布商品</span>
         </div>
         <div class="action-item" @click="goToOrders">
-          <div class="action-icon" style="background: #E3F2FD;">
+          <div class="action-icon" style="background: #F9F0EA;">
             <AppIcon name="bookmark" :size="20" />
           </div>
           <span class="action-text">我的订单</span>
         </div>
         <div class="action-item" @click="goToAnalytics">
-          <div class="action-icon" style="background: #F3E5F5;">
+          <div class="action-icon" style="background: #F5E9EB;">
             <AppIcon name="activity" :size="20" />
           </div>
           <span class="action-text">数据统计</span>
@@ -285,7 +285,7 @@ const hotProducts = ref([
     id: '3',
     name: '手工编织包',
     emoji: '👜',
-    bgColor: '#E1BEE7',
+    bgColor: '#E4C5C9',
     price: 128,
     sales: 45,
     isHot: false,
@@ -297,7 +297,7 @@ const hotProducts = ref([
     id: '4',
     name: '鲜榨果汁',
     emoji: '🍹',
-    bgColor: '#B2DFDB',
+    bgColor: '#E1CBB6',
     price: 18,
     sales: 567,
     isHot: true,
@@ -333,7 +333,7 @@ const hotProducts = ref([
     id: '7',
     name: '钩针杯垫套装',
     emoji: '🧶',
-    bgColor: '#D1C4E9',
+    bgColor: '#E9D2C8',
     price: 35,
     sales: 67,
     isHot: false,
@@ -380,7 +380,7 @@ const nearbyShops = ref([
     id: '3',
     name: '手工DIY工作坊',
     emoji: '🎨',
-    bgColor: '#F3E5F5',
+    bgColor: '#F5E9EB',
     description: '亲子手工、创意DIY',
     rating: 4.9,
     monthlySales: 234,
@@ -400,7 +400,7 @@ const nearbyShops = ref([
     id: '5',
     name: '绿植盆栽小铺',
     emoji: '🌿',
-    bgColor: '#E0F2F1',
+    bgColor: '#F3EBE3',
     description: '多肉植物、空气凤梨，美化你的家',
     rating: 4.8,
     monthlySales: 267,
@@ -996,8 +996,8 @@ const goToStoryDetail = (story: any) => {
 }
 
 .order-status-shipped {
-  background: #E3F2FD;
-  color: #2196F3;
+  background: #F9F0EA;
+  color: #E18039;
 }
 
 .order-status-completed {

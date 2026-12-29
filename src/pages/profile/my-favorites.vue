@@ -250,13 +250,13 @@ const getCategoryIcon = (category: string) => {
 }
 
 .type-tag.post {
-  background: #E3F2FD;
-  color: #2196F3;
+  background: #F9F0EA;
+  color: #E18039;
 }
 
 .type-tag.comment {
-  background: #F3E5F5;
-  color: #9C27B0;
+  background: #F5E9EB;
+  color: #B43C4C;
 }
 
 .type-tag.activity {

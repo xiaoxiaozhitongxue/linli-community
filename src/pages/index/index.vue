@@ -1,84 +1,148 @@
 <template>
   <div class="page">
-    <div class="home-header">
+    <header class="home-header">
       <NavBar :showBack="false">
         <div class="status-content">
-          <div class="location">
-            <AppIcon class="location-icon" :name="locating ? 'activity' : 'map-pin'" :size="16" />
-            <span class="location-text" :class="{ locating }">{{ locating ? '定位中' : cityDistrict }}</span>
-          </div>
-          <div class="search-bar" @click="goToSearch">
-            <AppIcon class="search-icon" name="search" :size="16" />
-            <span class="search-placeholder">搜索邻里、活动...</span>
+          <div class="header-row">
+            <div class="header-lead">
+              <p class="header-kicker">
+                <span class="kicker-mark"><AppIcon name="community" :size="13" /></span>
+                邻里社区<span class="kicker-dot">·</span>{{ headerDate }}
+              </p>
+              <h1 class="header-title">{{ greeting }}，{{ displayName }}<span class="title-accent">。</span></h1>
+              <p class="header-subtitle">楼下有人需要搭把手，也有新鲜事等你来听。</p>
+            </div>
+
+            <div class="header-tools">
+              <div class="search-bar" role="button" tabindex="0" aria-label="搜索邻里动态、活动与互助" @click="goToSearch" @keydown.enter="goToSearch">
+                <AppIcon class="search-icon" name="search" :size="18" />
+                <span class="search-placeholder">搜索邻里动态、活动与互助…</span>
+                <span class="search-action">搜索</span>
+              </div>
+
+              <button type="button" class="location-pill" :class="{ 'is-locating': locating }" title="重新定位当前位置" @click="retryLocation">
+                <span class="location-icon"><AppIcon :name="locating ? 'activity' : 'map-pin'" :size="18" /></span>
+                <span class="location-copy">
+                  <small>{{ locating ? '正在获取位置' : '当前位置' }}</small>
+                  <strong class="location-text">{{ locating ? '定位中…' : cityDistrict }}</strong>
+                </span>
+                <AppIcon class="location-arrow" :name="locating ? 'activity' : 'target'" :size="14" />
+              </button>
+            </div>
           </div>
         </div>
       </NavBar>
-    </div>
+    </header>
 
-    <div v-if="showRefreshIndicator" class="refresh-indicator">
-      <div class="refresh-content">
-        <div class="loading-spinner" :class="{ spinning: refreshing }"></div>
-        <span>{{ refreshing ? '正在刷新...' : '下拉刷新' }}</span>
+    <div v-if="refreshing || refreshDone" class="refresh-indicator" role="status" aria-live="polite">
+      <div class="refresh-content" :class="{ 'is-success': refreshDone }">
+        <div v-if="!refreshDone" class="loading-spinner spinning" aria-hidden="true"></div>
+        <AppIcon v-else class="refresh-check" name="check" :size="16" />
+        <span>{{ refreshDone ? '首页已更新' : '正在刷新首页…' }}</span>
       </div>
     </div>
 
-    <div class="content" @touchstart="onTouchStart" @touchmove="onTouchMove" @touchend="onTouchEnd">
+    <main class="content">
       <div class="page-wrapper">
-        <div class="banner-section">
-          <div class="banner-swiper" @touchstart="onBannerTouchStart" @touchmove="onBannerTouchMove" @touchend="onBannerTouchEnd">
-            <div class="banner-item" v-for="(banner, index) in banners" :key="index" :class="{ active: currentBanner === index, prev: currentBanner === (index + 1) % banners.length, next: currentBanner === (index - 1 + banners.length) % banners.length }" :style="{ background: banner.bgColor, transform: getBannerTransform(index) }">
-              <div class="banner-content">
-                <span class="banner-title">{{ banner.title }}</span>
-                <span class="banner-desc">{{ banner.desc }}</span>
+        <section class="home-overview" aria-label="社区精选">
+          <div class="banner-section">
+            <div class="banner-swiper" @touchstart="onBannerTouchStart" @touchmove="onBannerTouchMove" @touchend="onBannerTouchEnd">
+              <div
+                class="banner-item"
+                v-for="(banner, index) in banners"
+                :key="index"
+                :class="{ active: currentBanner === index }"
+                :style="{ background: banner.bgColor, transform: getBannerTransform(index) }"
+              >
+                <span class="banner-orb banner-orb--one"></span>
+                <span class="banner-orb banner-orb--two"></span>
+                <div class="banner-content">
+                  <span class="banner-eyebrow">{{ banner.eyebrow }}</span>
+                  <span class="banner-title">{{ banner.title }}</span>
+                  <span class="banner-desc">{{ banner.desc }}</span>
+                  <span class="banner-cta">{{ banner.cta }} <AppIcon name="arrow-right" :size="14" /></span>
+                </div>
+                <div class="banner-deco">
+                  <span class="banner-icon-card">
+                    <AppIcon :name="banner.icon" :size="52" color="currentColor" />
+                  </span>
+                </div>
               </div>
-              <div class="banner-deco">
-                <AppIcon :name="banner.icon" :size="48" color="rgba(255,255,255,0.2)" />
+              <div class="banner-dots">
+                <button
+                  v-for="(banner, index) in banners"
+                  :key="index"
+                  type="button"
+                  class="banner-dot"
+                  :class="{ active: currentBanner === index }"
+                  :aria-label="`切换到 ${banner.title}`"
+                  @click.stop="goToBanner(index)"
+                ></button>
               </div>
-            </div>
-            <div class="banner-dots">
-              <div v-for="(banner, index) in banners" :key="index" class="banner-dot" :class="{ active: currentBanner === index }" @click.stop="goToBanner(index)"></div>
+              <div class="banner-count">
+                <strong>{{ String(currentBanner + 1).padStart(2, '0') }}</strong>
+                <span>/ {{ String(banners.length).padStart(2, '0') }}</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="quick-actions">
-          <div
-            class="quick-card"
-            v-for="action in quickActions"
-            :key="action.id"
-            :class="'quick-' + action.id"
-            @click="handleQuickAction(action)"
-          >
-            <div class="quick-card-inner">
-              <div class="quick-card-head">
-                <AppIcon class="quick-icon" :name="action.icon" :size="24" />
-                <span class="quick-name">{{ action.name }}</span>
-              </div>
-              <div class="quick-card-foot">
-                <span class="quick-hint">{{ action.id === 'health' ? healthBadge : action.hint }}</span>
+          <div class="quick-actions">
+            <div
+              class="quick-card"
+              v-for="action in quickActions"
+              :key="action.id"
+              :class="'quick-' + action.id"
+              role="button"
+              tabindex="0"
+              @click="handleQuickAction(action)"
+              @keydown.enter="handleQuickAction(action)"
+            >
+              <div class="quick-card-inner">
+                <span class="quick-icon-wrap">
+                  <AppIcon class="quick-icon" :name="action.icon" :size="22" />
+                </span>
+                <span class="quick-copy">
+                  <span class="quick-name">{{ action.name }}</span>
+                  <span class="quick-hint">{{ action.hint }}</span>
+                </span>
+                <span class="quick-card-tail">
+                  <span
+                    v-if="action.id === 'health'"
+                    class="quick-badge"
+                    :class="{ done: healthBadge === '已打卡' }"
+                  >{{ healthBadge }}</span>
+                  <span class="quick-arrow"><AppIcon name="chevron-right" :size="16" /></span>
+                </span>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- 统一 feed 筛选栏 · 小红书胶囊风格 -->
-        <div class="feed-filter-bar">
-          <div
-            class="feed-filter-btn"
-            :class="{ active: feedFilter === 'all' }"
-            @click="feedFilter = 'all'"
-          >全部</div>
-          <div
-            class="feed-filter-btn"
-            :class="{ active: feedFilter === 'activity' }"
-            @click="feedFilter = 'activity'"
-          >活动</div>
-          <div
-            class="feed-filter-btn"
-            :class="{ active: feedFilter === 'post' }"
-            @click="feedFilter = 'post'"
-          >动态</div>
-        </div>
+        <section class="feed-heading">
+          <div class="feed-heading-copy">
+            <div class="feed-heading-main">
+              <span class="feed-kicker">邻里来信 · 今日街坊</span>
+              <h2 class="feed-title">邻里广场</h2>
+            </div>
+            <p class="feed-subtitle">左邻右舍的新鲜事，也分享你的此刻</p>
+          </div>
+          <div class="feed-filter-bar" role="tablist" aria-label="动态筛选">
+            <button
+              v-for="tab in feedTabs"
+              :key="tab.key"
+              type="button"
+              class="feed-filter-btn"
+              :class="{ active: feedFilter === tab.key }"
+              role="tab"
+              :aria-selected="feedFilter === tab.key"
+              @click="feedFilter = tab.key"
+            >
+              <AppIcon class="filter-icon" :name="tab.icon" :size="15" />
+              <span>{{ tab.label }}</span>
+              <span class="filter-count">{{ tab.count }}</span>
+            </button>
+          </div>
+        </section>
 
         <!-- 统一 feed 列表 -->
         <div class="section">
@@ -86,65 +150,65 @@
 
           <ErrorBoundary v-else-if="error && unifiedFeed.length === 0" :message="error" @retry="handleRefresh" />
 
-          <EmptyState v-else-if="!loading && unifiedFeed.length === 0" icon="book-open" title="暂无动态" description="社区还没有动态，快来发第一条吧" />
+          <EmptyState v-else-if="!loading && unifiedFeed.length === 0" v-bind="feedEmptyState" />
 
           <div v-else class="feed-list">
             <template v-for="(item, index) in unifiedFeed" :key="item.id + '-' + item._type">
-              <!-- 活动卡片·酷安风格 -->
+              <!-- 正在进行的活动 -->
               <div
                 v-if="item._type === 'activity'"
                 class="feed-card coolapk-activity-card animate-fadeIn"
-                :style="{ animationDelay: (index * 0.05) + 's', gridColumn: '1 / -1' }"
+                :style="{ animationDelay: (index * 0.05) + 's' }"
+                role="button"
+                tabindex="0"
                 @click="goToActivityDetail(item._raw.id)"
+                @keydown.enter="goToActivityDetail(item._raw.id)"
               >
                 <div class="activity-feed-deco" :style="{ background: getActivityGradient(item._raw.category) }"></div>
                 <div class="activity-feed-row">
                   <div class="activity-feed-icon" :style="{ background: getActivityCoverBg(item._raw.category) }">
-                    <AppIcon :name="getActivityIcon(item._raw.category)" :size="22" :color="getActivityIconColor(item._raw.category)" />
+                    <AppIcon :name="getActivityIcon(item._raw.category)" :size="24" :color="getActivityIconColor(item._raw.category)" />
                   </div>
                   <div class="activity-feed-body">
                     <div class="activity-feed-top">
-                      <span class="feed-type-badge type-activity">活动</span>
+                      <span class="feed-type-badge type-activity">正在进行</span>
                       <span class="activity-feed-title">{{ item.title }}</span>
                     </div>
                     <div class="activity-feed-meta">
-                      <span>{{ formatShortTime(item._raw.start_time) }}</span>
-                      <span class="meta-dot">·</span>
-                      <span>{{ item._raw.current_participants }}人关注</span>
-                      <span v-if="item._raw.location" class="meta-dot">·</span>
-                      <span v-if="item._raw.location">{{ item._raw.location }}</span>
+                      <span class="activity-meta-item"><AppIcon name="clock" :size="13" />{{ formatShortTime(item._raw.start_time) }}</span>
+                      <span class="activity-meta-item"><AppIcon name="users" :size="13" />{{ item._raw.current_participants }} 人关注</span>
+                      <span v-if="item._raw.location" class="activity-meta-item"><AppIcon name="map-pin" :size="13" />{{ item._raw.location }}</span>
                     </div>
                   </div>
+                  <span class="activity-feed-cta">查看活动 <AppIcon name="arrow-right" :size="15" /></span>
                 </div>
               </div>
 
-              <!-- 动态卡片·酷安风格 -->
-              <div
+              <!-- 邻里动态 -->
+              <article
                 v-else
                 class="feed-card coolapk-post-card animate-fadeIn"
                 :class="{ 'no-image': !item._raw.images || item._raw.images.length === 0 }"
                 :style="{ animationDelay: (index * 0.05) + 's' }"
                 @click="goToPostDetail(item._raw)"
               >
-                <!-- 无图帖子左侧装饰竖条 -->
-                <div v-if="!item._raw.images || item._raw.images.length === 0" class="post-deco-bar"></div>
-
                 <div class="post-card-inner">
-                  <!-- 头部：头像+信息+缩略图 -->
+                  <!-- 头部：头像 + 用户信息 + 缩略图 -->
                   <div class="feed-header">
-                    <img v-if="item._raw.user?.avatar" class="feed-avatar" :src="item._raw.user.avatar" @error="onAvatarError" />
-                    <div v-else class="feed-avatar feed-avatar-placeholder">{{ getInitial(item._raw.user?.nickname) }}</div>
+                    <div class="avatar-ring">
+                      <img v-if="item._raw.user?.avatar" class="feed-avatar" :src="item._raw.user.avatar" alt="" @error="onAvatarError" />
+                      <div v-else class="feed-avatar feed-avatar-placeholder">{{ getInitial(item._raw.user?.nickname) }}</div>
+                    </div>
                     <div class="feed-user-info">
                       <span class="feed-username">{{ item._raw.user?.nickname || '邻居' }}</span>
                       <div class="feed-meta">
-                        <span class="feed-time">{{ formatTime(item._raw.created_at) }}</span>
-                        <span v-if="item._raw.location" class="feed-location">· {{ item._raw.location }}</span>
+                        <span class="feed-time"><AppIcon name="clock" :size="12" />{{ formatTime(item._raw.created_at) }}</span>
+                        <span v-if="item._raw.location" class="feed-location"><AppIcon name="map-pin" :size="12" />{{ item._raw.location }}</span>
                       </div>
                     </div>
-                    <!-- 图片缩略图（有图时放右上角） -->
                     <div v-if="item._raw.images && item._raw.images.length > 0" class="post-thumb-wrap" @click.stop="previewImage(item._raw.images, 0)">
-                      <img class="post-thumb" :src="item._raw.images[0]" />
-                      <span v-if="item._raw.images.length > 1" class="post-thumb-count">{{ item._raw.images.length }}</span>
+                      <img class="post-thumb" :src="item._raw.images[0]" alt="动态配图" />
+                      <span v-if="item._raw.images.length > 1" class="post-thumb-count"><AppIcon name="image" :size="11" />{{ item._raw.images.length }}</span>
                     </div>
                   </div>
 
@@ -155,24 +219,25 @@
 
                   <!-- 操作栏 -->
                   <div class="feed-actions">
-                    <div class="feed-action" :class="{ liked: item._raw.is_liked }" @click.stop="handleLikePost(item._raw)">
+                    <div class="feed-action" :class="{ liked: item._raw.is_liked }" role="button" tabindex="0" title="点赞" @click.stop="handleLikePost(item._raw)" @keydown.enter.stop="handleLikePost(item._raw)">
                       <AppIcon class="action-icon" :class="{ 'heart-beat': item._raw.is_liked }" name="heart" :size="18" :filled="item._raw.is_liked" />
                       <span class="action-count">{{ item._raw.like_count || 0 }}</span>
                     </div>
-                    <div class="feed-action" @click.stop="showComments(item._raw)">
+                    <div class="feed-action" role="button" tabindex="0" title="评论" @click.stop="showComments(item._raw)" @keydown.enter.stop="showComments(item._raw)">
                       <AppIcon class="action-icon" name="comment" :size="18" />
                       <span class="action-count">{{ item._raw.comment_count || 0 }}</span>
                     </div>
-                    <div class="feed-action" @click.stop>
+                    <div class="feed-action feed-action-static" title="浏览量">
                       <AppIcon class="action-icon" name="eye" :size="18" />
                       <span class="action-count">{{ item._raw.view_count || 0 }}</span>
                     </div>
-                    <div class="feed-action feed-action-share" @click.stop="sharePost(item._raw)">
-                      <AppIcon class="action-icon" name="share" :size="18" />
+                    <div class="feed-action feed-action-share" role="button" tabindex="0" title="分享" @click.stop="sharePost(item._raw)" @keydown.enter.stop="sharePost(item._raw)">
+                      <AppIcon class="action-icon" name="share" :size="17" />
+                      <span class="action-label">分享</span>
                     </div>
                   </div>
                 </div>
-              </div>
+              </article>
             </template>
           </div>
 
@@ -185,13 +250,13 @@
           </div>
 
           <div v-if="!hasMore && posts.length > 0 && feedFilter !== 'activity'" class="no-more">
-            <span class="no-more-text">— 没有更多了 —</span>
+            <span class="no-more-text"><AppIcon name="leaf" :size="14" />已经到底啦，去和邻居聊聊吧</span>
           </div>
 
           <div class="safe-area-bottom"></div>
         </div>
       </div>
-    </div>
+    </main>
 
     <div v-if="showCommentModal" class="comment-mask" @click="hideComments">
       <div class="comment-panel" @click.stop>
@@ -250,6 +315,7 @@ import { useAuth } from '../../store'
 import { toastSuccess, toastError, toastInfo } from '../../utils/toast'
 import { navigateTo, switchTab } from '../../utils/router'
 import { showLoginGuide, setLoginRedirect } from '../../utils/auth'
+import { onHomeRefresh } from '../../utils/homeRefresh'
 import { usePosts } from '../../composables/usePosts'
 import { useLocation } from '../../composables/useLocation'
 import { getLocation } from '../../utils/location'
@@ -287,14 +353,11 @@ const statusBarHeight = ref(20)
 let pageHiddenAt = 0
 
 const refreshing = ref(false)
+const refreshDone = ref(false)
 const loadingMore = ref(false)
 const currentBanner = ref(0)
 let bannerTimer: any = null
-const showRefreshIndicator = ref(false)
-
-let touchStartY = 0
-let touchMoveY = 0
-let pullDistance = 0
+let refreshFeedbackTimer: ReturnType<typeof setTimeout> | null = null
 
 let bannerTouchStartX = 0
 let bannerTouchMoveX = 0
@@ -306,14 +369,61 @@ let imagePreviewTouchStartX = 0
 let imagePreviewTouchMoveX = 0
 
 const banners = ref([
-  { title: '周末邻里集市', desc: '欢迎来摆摊、淘宝、串门', bgColor: 'linear-gradient(135deg, #FF8C42, #FFB380)', icon: 'activity' },
-  { title: '老人关怀计划', desc: '志愿者招募中，邀请您加入', bgColor: 'linear-gradient(135deg, #4CAF50, #81C784)', icon: 'heart' },
-  { title: '社区创业沙龙', desc: '把兴趣变成生意，邻居先成为客户', bgColor: 'linear-gradient(135deg, #2196F3, #64B5F6)', icon: 'star' }
+  {
+    eyebrow: '周末限定 · 邻里市集',
+    title: '周末邻里集市',
+    desc: '欢迎来摆摊、淘宝、串门，把周末过成节日',
+    cta: '去集市看看',
+    bgColor: 'radial-gradient(120% 150% at 88% 8%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 52%), linear-gradient(118deg, #F4A978 0%, #FBD2AF 48%, #FFF1E0 100%)',
+    icon: 'store'
+  },
+  {
+    eyebrow: '公益同行 · 老人关怀',
+    title: '老人关怀计划',
+    desc: '陪聊、代购、健康问候，志愿者正在招募中',
+    cta: '报名做志愿者',
+    bgColor: 'radial-gradient(120% 150% at 88% 8%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 54%), linear-gradient(118deg, #FFC9A0 0%, #FFE2C6 46%, #FFF4E7 100%)',
+    icon: 'heart'
+  },
+  {
+    eyebrow: '邻里共创 · 创业沙龙',
+    title: '社区创业沙龙',
+    desc: '把兴趣变成生意，让邻居先成为你的客户',
+    cta: '来沙龙坐坐',
+    bgColor: 'radial-gradient(120% 150% at 88% 8%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(118deg, #A8D2BF 0%, #D5EBDD 52%, #F7FBF1 100%)',
+    icon: 'trending-up'
+  }
 ])
 
+const weekdayNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+const now = new Date()
+const headerDate = `${now.getMonth() + 1}月${now.getDate()}日 ${weekdayNames[now.getDay()]}`
+const greeting = (() => {
+  const hour = now.getHours()
+  if (hour < 6) return '夜深了'
+  if (hour < 11) return '早上好'
+  if (hour < 14) return '中午好'
+  if (hour < 18) return '下午好'
+  return '晚上好'
+})()
+const displayName = computed(() => {
+  if (!isLoggedIn.value) return '邻居'
+  return user.value?.nickname?.trim() || '邻居'
+})
+
+async function retryLocation() {
+  if (locating.value) return
+  const result = await chooseLocation({ registeredCommunity: user.value?.community })
+  if (!result) {
+    toastInfo('暂未获取到位置，可以稍后再试或直接浏览社区')
+  }
+}
+
 const quickActions = ref([
-  { id: 'health', name: '健康打卡', icon: 'heart', path: '/pages/health/index', hint: '记录每日状态', badge: '未打卡' },
-  { id: 'activity', name: '活动大厅', icon: 'calendar', path: '/pages/activities/index', hint: '发现精彩活动', badge: '' }
+  { id: 'health', name: '健康打卡', icon: 'heart', path: '/pages/health/index', hint: '记下今天的健康状态', badge: '未打卡' },
+  { id: 'help', name: '邻里互助', icon: 'handshake', path: '/pages/ai-helper/index', hint: '看看谁需要搭把手', badge: '' },
+  { id: 'activity', name: '活动大厅', icon: 'calendar', path: '/pages/activities/index', hint: '找邻居一起出门', badge: '' },
+  { id: 'publish', name: '分享此刻', icon: 'edit', path: '/pages/post/create', hint: '记下楼下的小美好', badge: '' }
 ])
 
 const healthBadge = ref('未打卡')
@@ -334,11 +444,37 @@ async function loadQuickBadges() {
   }
 }
 
-const feedFilter = ref<'all' | 'activity' | 'post'>('all')
+type FeedFilter = 'all' | 'activity' | 'post'
+const feedFilter = ref<FeedFilter>('all')
 
 const activities = ref<Activity[]>([])
 const hotActivities = ref<Activity[]>([])
 const recentActivities = ref<Activity[]>([])
+
+/** 正在进行中的活动（首页只展示活动时间范围内的活动） */
+const liveActivities = computed(() => {
+  const timestamp = Date.now()
+  return hotActivities.value.filter(
+    (act) => act.start_time && timestamp >= act.start_time && (!act.end_time || timestamp <= act.end_time)
+  )
+})
+
+const feedTabs = computed<Array<{ key: FeedFilter; label: string; icon: string; count: number }>>(() => [
+  { key: 'all', label: '全部', icon: 'grid', count: posts.value.length + liveActivities.value.length },
+  { key: 'activity', label: '活动', icon: 'calendar', count: liveActivities.value.length },
+  { key: 'post', label: '动态', icon: 'message-circle', count: posts.value.length }
+])
+
+/** 空态文案跟随当前筛选，避免在「活动」页提示去发动态 */
+const feedEmptyState = computed(() => {
+  if (feedFilter.value === 'activity') {
+    return { icon: 'calendar', title: '暂无活动', description: '这里还没有正在进行的活动，稍后再来看看吧' }
+  }
+  if (feedFilter.value === 'post') {
+    return { icon: 'message-circle', title: '暂无动态', description: '社区还没有动态，快来发第一条吧' }
+  }
+  return { icon: 'book-open', title: '暂无内容', description: '社区还没有动态或活动，快来发第一条吧' }
+})
 
 /** 合并活动 + 动态的统一 feed */
 const unifiedFeed = computed(() => {
@@ -352,18 +488,14 @@ const unifiedFeed = computed(() => {
 
   // 添加活动项（仅展示进行中的活动）
   if (feedFilter.value === 'all' || feedFilter.value === 'activity') {
-    const now = Date.now()
-    for (const act of hotActivities.value) {
-      // 只展示今天在活动时间范围内的活动
-      if (act.start_time && now >= act.start_time && (!act.end_time || now <= act.end_time)) {
-        items.push({
-          id: 'act-' + act.id,
-          _type: 'activity',
-          _raw: act,
-          title: act.title,
-          sortTime: -(act.current_participants * 100000 + (act.start_time || 0))
-        })
-      }
+    for (const act of liveActivities.value) {
+      items.push({
+        id: 'act-' + act.id,
+        _type: 'activity',
+        _raw: act,
+        title: act.title,
+        sortTime: -(act.current_participants * 100000 + (act.start_time || 0))
+      })
     }
   }
 
@@ -385,7 +517,7 @@ const unifiedFeed = computed(() => {
   return items
 })
 
-async function fetchActivities() {
+async function fetchActivities(showError: boolean = true): Promise<boolean> {
   try {
     const response = await activityService.getActivities({ limit: 20 })
     activities.value = response.items
@@ -397,8 +529,10 @@ async function fetchActivities() {
     recentActivities.value = [...activities.value]
       .sort((a, b) => a.start_time - b.start_time)
       .slice(0, 3)
+    return true
   } catch (err) {
-    toastError('活动加载失败')
+    if (showError) toastError('活动加载失败')
+    return false
   }
 }
 
@@ -440,38 +574,35 @@ function onBannerTouchEnd() {
   startBannerAutoPlay()
 }
 
-function onTouchStart(e: TouchEvent) {
-  touchStartY = e.touches[0].clientY
-  touchMoveY = touchStartY
-}
-
-function onTouchMove(e: TouchEvent) {
-  touchMoveY = e.touches[0].clientY
-  pullDistance = touchMoveY - touchStartY
-
-  if (pullDistance > 30 && !refreshing.value) {
-    showRefreshIndicator.value = true
-  }
-}
-
-function onTouchEnd() {
-  if (pullDistance > 80 && !refreshing.value) {
-    handleRefresh()
-  }
-  pullDistance = 0
-  setTimeout(() => {
-    if (!refreshing.value) {
-      showRefreshIndicator.value = false
-    }
-  }, 300)
-}
-
 async function handleRefresh() {
+  if (refreshing.value) return
+  if (refreshFeedbackTimer) {
+    clearTimeout(refreshFeedbackTimer)
+    refreshFeedbackTimer = null
+  }
+  refreshDone.value = false
   refreshing.value = true
-  showRefreshIndicator.value = true
-  await Promise.all([refreshPosts(), fetchActivities()])
-  refreshing.value = false
-  showRefreshIndicator.value = false
+  try {
+    const [postsOk, activitiesOk] = await Promise.all([
+      refreshPosts(),
+      fetchActivities(false),
+      loadQuickBadges()
+    ])
+    if (postsOk && activitiesOk) {
+      refreshDone.value = true
+      refreshFeedbackTimer = setTimeout(() => {
+        refreshDone.value = false
+        refreshFeedbackTimer = null
+      }, 1400)
+    } else {
+      toastError('首页刷新失败，请检查网络后重试')
+    }
+  } catch (err) {
+    console.warn('首页刷新失败:', err)
+    toastError('首页刷新失败，请检查网络后重试')
+  } finally {
+    refreshing.value = false
+  }
 }
 
 async function handleLoadMore() {
@@ -613,34 +744,34 @@ function getActivityIcon(category: string): string {
 function getActivityIconColor(category: string): string {
   const map: Record<string, string> = {
     sports: '#2E7D32',
-    culture: '#7B1FA2',
+    culture: '#A43742',
     charity: '#D64545',
     party: '#E8830C',
-    other: '#2563C9'
+    other: '#CA6A2B'
   }
-  return map[category] || '#2563C9'
+  return map[category] || '#CA6A2B'
 }
 
 function getActivityCoverBg(category: string) {
   const map: Record<string, string> = {
     sports: '#C8E6C9',
-    culture: '#F3E5F5',
+    culture: '#F5E9EB',
     charity: '#E8F5E9',
     party: '#FFE0B2',
-    other: '#E3F2FD'
+    other: '#F9F0EA'
   }
   return map[category] || '#F5F5F0'
 }
 
 function getActivityGradient(category: string): string {
   const map: Record<string, string> = {
-    sports: 'linear-gradient(180deg, #4CAF50, #81C784)',
-    culture: 'linear-gradient(180deg, #9C27B0, #CE93D8)',
-    charity: 'linear-gradient(180deg, #F44336, #EF9A9A)',
-    party: 'linear-gradient(180deg, #FF9800, #FFB74D)',
-    other: 'linear-gradient(180deg, #2196F3, #64B5F6)'
+    sports: 'linear-gradient(140deg, #6F927C, #3F6658)',
+    culture: 'linear-gradient(140deg, #B08A9E, #996671)',
+    charity: 'linear-gradient(140deg, #E6A084, #C96F5A)',
+    party: 'linear-gradient(140deg, #E9BB7E, #CF9354)',
+    other: 'linear-gradient(140deg, #BBA695, #9C7C64)'
   }
-  return map[category] || 'linear-gradient(180deg, #2196F3, #64B5F6)'
+  return map[category] || 'linear-gradient(140deg, #BBA695, #9C7C64)'
 }
 
 function getActivityStatusText(activity: any): string {
@@ -759,6 +890,9 @@ onMounted(() => {
   statusBarHeight.value = 20
   Promise.all([fetchPosts(1, true), fetchActivities(), loadQuickBadges()])
   startBannerAutoPlay()
+  const stopHomeRefreshListener = onHomeRefresh(() => {
+    void handleRefresh()
+  })
 
   const runAutoLocate = () => {
     startAutoLocate(user.value?.community)
@@ -780,6 +914,11 @@ onMounted(() => {
 
   ;(window as any).__indexCleanup = () => {
     clearTimeout(autoTimer)
+    if (refreshFeedbackTimer) {
+      clearTimeout(refreshFeedbackTimer)
+      refreshFeedbackTimer = null
+    }
+    stopHomeRefreshListener()
     document.removeEventListener('visibilitychange', onVisibility)
     cleanupLocation()
   }
@@ -796,1290 +935,5 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped>
-.page {
-  min-height: 100vh;
-  background-color: var(--color-bg-primary);
-}
-
-.home-header {
-  background: var(--theme-home-gradient);
-  padding-top: env(safe-area-inset-top, 0px);
-  position: relative;
-  z-index: 1;
-}
-
-.home-header :deep(.navbar) {
-  background: transparent !important;
-  border-bottom: none !important;
-}
-
-.home-header :deep(.navbar-inner) {
-  padding-top: 0;
-}
-
-.status-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  width: 100%;
-}
-
-.location {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 6px 0;
-}
-
-.location-icon {
-  color: rgba(255, 255, 255, 0.95);
-  margin-right: 4px;
-}
-
-.location-text {
-  color: var(--color-text-white);
-  font-size: 15px;
-  font-weight: var(--font-weight-semibold);
-}
-
-.location-text.locating {
-  animation: locatingPulse 1.5s ease-in-out infinite;
-}
-
-@keyframes locatingPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: var(--radius-full);
-  padding: 10px 16px;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), transform var(--transition-fast);
-  min-height: var(--touch-min-size);
-}
-
-.search-bar:active {
-  transform: scale(0.98);
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.search-icon {
-  color: rgba(255, 255, 255, 0.9);
-  margin-right: 8px;
-}
-
-.search-placeholder {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 14px;
-}
-
-.refresh-indicator {
-  position: fixed;
-  top: 88px;
-  left: 0;
-  right: 0;
-  z-index: 101;
-  display: flex;
-  justify-content: center;
-  padding: 12px 0;
-  animation: pullDown 0.3s ease-out;
-}
-
-@media (min-width: 768px) {
-  .refresh-indicator {
-    left: var(--nav-sidebar-width, 220px);
-  }
-}
-
-@keyframes pullDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.refresh-content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(0, 0, 0, 0.7);
-  color: var(--color-text-white);
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  font-size: 13px;
-}
-
-.loading-spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: var(--color-text-white);
-  border-radius: 50%;
-}
-
-.loading-spinner.spinning {
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.content {
-  min-height: 100vh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-  overscroll-behavior: contain;
-  width: 100%;
-}
-
-.page-wrapper {
-  width: 100%;
-  margin: 0 auto;
-}
-
-.banner-section {
-  padding: var(--spacing-md) var(--spacing-lg);
-}
-
-.banner-swiper {
-  height: 120px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-  position: relative;
-}
-
-.banner-item {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 120px;
-  padding: var(--spacing-md) var(--spacing-lg);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: transform 0.4s var(--transition-spring);
-}
-
-.banner-content {
-  display: flex;
-  flex-direction: column;
-  z-index: 2;
-}
-
-.banner-deco {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-.banner-title {
-  color: var(--color-text-white);
-  font-size: 16px;
-  font-weight: var(--font-weight-bold);
-  margin-bottom: 4px;
-}
-
-.banner-desc {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 12px;
-}
-
-.banner-dots {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 6px;
-  z-index: 10;
-}
-
-.banner-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  transition: all 0.3s var(--transition-smooth);
-  cursor: pointer;
-  padding: 8px;
-  background-clip: content-box;
-}
-
-.banner-dot.active {
-  width: 18px;
-  border-radius: var(--radius-full);
-  background: var(--color-text-white);
-}
-
-.quick-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-sm);
-  padding: 0 var(--spacing-lg);
-  margin-bottom: var(--spacing-lg);
-  align-items: stretch;
-}
-
-.quick-card {
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-}
-
-.quick-card:active {
-  transform: scale(0.97);
-  box-shadow: var(--shadow-md);
-}
-
-.quick-health {
-  background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%);
-}
-
-.quick-activity {
-  background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);
-}
-
-.quick-card-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.quick-card-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.quick-icon {
-  line-height: 1;
-  color: var(--color-primary);
-  flex-shrink: 0;
-}
-
-.quick-health .quick-icon {
-  color: var(--color-success);
-}
-
-.quick-name {
-  font-size: 14px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.quick-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-width: 0;
-  gap: 6px;
-}
-
-.quick-hint {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.quick-badge {
-  font-size: 10px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.section {
-  padding: var(--spacing-md) var(--spacing-lg);
-}
-
-.section:first-of-type {
-  padding-top: var(--spacing-sm);
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-md);
-}
-
-.section-title {
-  font-size: 17px;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.section-title-icon {
-  color: var(--color-primary);
-}
-
-.section-more {
-  font-size: 14px;
-  color: var(--color-primary);
-  cursor: pointer;
-  font-weight: var(--font-weight-medium);
-  transition: color var(--transition-fast);
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-
-.section-more:hover {
-  color: var(--color-primary-dark);
-}
-
-.activity-scroll {
-  overflow-x: auto;
-  white-space: nowrap;
-  padding-bottom: var(--spacing-md);
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x mandatory;
-  padding-left: var(--spacing-lg);
-  padding-right: var(--spacing-lg);
-}
-
-.activity-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-.activity-card {
-  display: inline-block;
-  width: 200px;
-  margin-right: var(--spacing-lg);
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  padding: 0 0 var(--spacing-md);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
-  scroll-snap-align: start;
-  flex-shrink: 0;
-}
-
-.activity-card:hover {
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-4px);
-}
-
-.activity-card:active {
-  transform: scale(0.97);
-}
-
-.activity-cover {
-  height: 100px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.activity-emoji {
-  transition: transform var(--transition-spring);
-}
-
-.activity-card:hover .activity-emoji {
-  transform: scale(1.15);
-}
-
-.activity-info {
-  padding: var(--spacing-md);
-}
-
-.activity-name {
-  font-size: 13px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  display: block;
-  margin-bottom: 4px;
-}
-
-.activity-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.activity-time {
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-}
-
-.activity-join {
-  font-size: 11px;
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.recent-activity-scroll {
-  display: flex;
-  gap: var(--spacing-lg);
-  overflow-x: auto;
-  padding-bottom: var(--spacing-md);
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x mandatory;
-  padding-left: var(--spacing-lg);
-  padding-right: var(--spacing-lg);
-}
-
-.recent-activity-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-.recent-activity-card {
-  flex-shrink: 0;
-  width: 220px;
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
-  scroll-snap-align: start;
-}
-
-.recent-activity-card:hover {
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-4px);
-}
-
-.recent-activity-card:active {
-  transform: scale(0.97);
-}
-
-.recent-activity-cover {
-  position: relative;
-  height: 100px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.recent-activity-icon {
-  transition: transform var(--transition-spring);
-}
-
-.recent-activity-card:hover .recent-activity-icon {
-  transform: scale(1.12);
-}
-
-.recent-activity-badge {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: var(--color-error);
-  color: var(--color-text-white);
-  font-size: 10px;
-  font-weight: var(--font-weight-semibold);
-  padding: 3px 8px;
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-sm);
-}
-
-.recent-activity-content {
-  padding: var(--spacing-md);
-}
-
-.recent-activity-name {
-  font-size: 15px;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  display: block;
-  margin-bottom: var(--spacing-sm);
-}
-
-.recent-activity-info {
-  display: flex;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.recent-activity-info-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.info-icon {
-  color: var(--color-text-tertiary);
-}
-
-.info-text {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-
-.recent-activity-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: var(--spacing-md);
-  padding-top: var(--spacing-md);
-  border-top: 1px solid var(--color-border-light);
-}
-
-.recent-activity-participants {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.participant-icon {
-  color: var(--color-text-secondary);
-}
-
-.participant-count {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-
-.recent-activity-join-btn {
-  background: var(--color-primary-gradient);
-  color: var(--color-text-white);
-  font-size: 12px;
-  font-weight: var(--font-weight-semibold);
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  transition: transform 0.15s, box-shadow var(--transition-fast);
-  box-shadow: var(--shadow-sm);
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-}
-
-.recent-activity-join-btn:active {
-  transform: scale(0.95);
-  box-shadow: none;
-}
-
-/* ============ 酷安风格Feed ============ */
-.feed-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .feed-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* 无图帖子左侧装饰竖条 */
-.post-deco-bar {
-  position: absolute;
-  left: 0;
-  top: 16px;
-  bottom: 16px;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
-  background: var(--color-primary-soft);
-}
-
-.coolapk-post-card {
-  position: relative;
-  padding: 0;
-  overflow: hidden;
-}
-
-.no-image .post-card-inner {
-  padding-left: 16px;
-}
-
-.post-card-inner {
-  padding: 0 16px;
-}
-
-/* 头部 */
-.feed-header {
-  display: flex;
-  align-items: center;
-  padding: 12px 0;
-  margin-bottom: 6px;
-}
-
-.feed-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  margin-right: 10px;
-  background: var(--color-bg-tertiary);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.feed-avatar-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-.feed-user-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.feed-username {
-  font-size: 14px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  display: block;
-  margin-bottom: 1px;
-}
-
-.feed-meta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.feed-time,
-.feed-location {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-}
-
-/* 缩略图（右上角） */
-.post-thumb-wrap {
-  position: relative;
-  flex-shrink: 0;
-  width: 72px;
-  height: 72px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--color-bg-tertiary);
-  cursor: pointer;
-  margin-left: 10px;
-}
-
-.post-thumb {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.2s ease;
-}
-
-.post-thumb-wrap:hover .post-thumb {
-  transform: scale(1.08);
-}
-
-.post-thumb-count {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  background: rgba(0,0,0,0.55);
-  color: #fff;
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  line-height: 16px;
-}
-
-/* 文字内容 */
-.post-text-wrap {
-  margin-bottom: 8px;
-}
-
-.post-text-clamp {
-  font-size: 14px;
-  color: var(--color-text-primary);
-  line-height: 1.6;
-  display: -webkit-inline-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin: 0;
-}
-
-/* 操作栏 */
-.feed-actions {
-  display: flex;
-  align-items: center;
-  border-top: 1px solid var(--color-border-light);
-  padding: 6px 0;
-  gap: 0;
-}
-
-.feed-action {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px 0;
-  cursor: pointer;
-  transition: transform 0.15s, background-color var(--transition-fast);
-  border-radius: 8px;
-  min-height: 44px;
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-}
-
-.feed-action:hover {
-  background-color: var(--color-primary-soft);
-}
-
-.feed-action:active {
-  transform: scale(0.92);
-}
-
-.feed-action.liked .action-icon {
-  color: var(--color-error);
-}
-
-.feed-action.liked .action-count {
-  color: var(--color-error);
-}
-
-.feed-action-share {
-  flex: 0 0 auto;
-  width: 40px;
-}
-
-.action-icon {
-  font-size: 18px;
-  color: var(--color-text-tertiary);
-  transition: transform 0.3s var(--transition-spring);
-}
-
-.action-icon.heart-beat {
-  animation: heartBeat 0.4s ease;
-}
-
-.action-count {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-  font-weight: var(--font-weight-medium);
-}
-
-@keyframes heartBeat {
-  0% { transform: scale(1); }
-  25% { transform: scale(1.3); }
-  50% { transform: scale(0.95); }
-  100% { transform: scale(1); }
-}
-
-/* ============ 活动卡片（酷安） ============ */
-.coolapk-activity-card {
-  padding: 0 !important;
-  overflow: hidden;
-  grid-column: 1 / -1;
-}
-
-.activity-feed-deco {
-  height: 3px;
-  flex-shrink: 0;
-}
-
-.activity-feed-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-}
-
-/* 移动端活动卡片高度与帖子对齐 */
-@media (max-width: 767px) {
-  .activity-feed-row {
-    min-height: 140px;
-  }
-}
-
-.activity-feed-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.activity-feed-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.activity-feed-top {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 4px;
-}
-
-.feed-type-badge {
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.feed-type-badge.type-activity {
-  background: var(--theme-activity-soft);
-  color: var(--theme-activity);
-}
-
-.activity-feed-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.activity-feed-meta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-  flex-wrap: wrap;
-}
-
-.meta-dot {
-  color: var(--color-text-muted);
-}
-
-/* 基础卡片 */
-.feed-card {
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
-  border: 1px solid var(--color-border-light);
-}
-
-.feed-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-}
-
-.feed-card:active {
-  transform: scale(0.99);
-}
-
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--color-primary-soft);
-  border-top-color: var(--color-primary);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  margin-bottom: var(--spacing-md);
-}
-
-.loading-spinner.small {
-  width: 24px;
-  height: 24px;
-  border-width: 2px;
-}
-
-/* ---- 统一 feed 筛选栏 · 小红书胶囊风格 ---- */
-.feed-filter-bar {
-  display: flex;
-  gap: 8px;
-  padding: var(--spacing-sm) var(--spacing-lg);
-}
-
-.feed-filter-btn {
-  padding: 8px 18px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  background: var(--color-bg-tertiary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  min-height: 36px;
-  display: flex;
-  align-items: center;
-  border: none;
-  user-select: none;
-}
-
-.feed-filter-btn.active {
-  background: var(--color-primary);
-  color: var(--color-text-white);
-  font-weight: var(--font-weight-semibold);
-}
-
-.feed-filter-btn:active {
-  transform: scale(0.95);
-}
-
-/* ---- 加载更多 / 没有更多 ---- */
-.load-more-wrapper {
-  text-align: center;
-  padding: var(--spacing-lg) var(--spacing-lg);
-}
-
-.load-more-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--color-primary);
-  font-size: 13px;
-  font-weight: var(--font-weight-medium);
-  padding: 8px 24px;
-  border-radius: 20px;
-  background: var(--color-primary-soft);
-  transition: all var(--transition-fast);
-  min-height: 40px;
-}
-
-.load-more-btn:hover {
-  background: var(--color-primary);
-  color: var(--color-text-white);
-}
-
-.load-more-btn:active {
-  transform: scale(0.97);
-}
-
-.no-more {
-  text-align: center;
-  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xl);
-}
-
-.no-more-text {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  letter-spacing: 1px;
-}
-
-.loading-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  font-size: 13px;
-  color: var(--color-text-tertiary);
-}
-
-.safe-area-bottom {
-  height: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
-  background: transparent;
-}
-
-.comment-mask {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--color-bg-overlay);
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: flex-end;
-}
-
-.comment-panel {
-  background: var(--color-bg-secondary);
-  width: 100%;
-  max-height: 70vh;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow-2xl);
-}
-
-.comment-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-lg);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.comment-title {
-  font-size: 16px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.comment-close {
-  font-size: 20px;
-  color: var(--color-text-muted);
-  padding: 4px;
-  cursor: pointer;
-  transition: color var(--transition-fast);
-  min-height: 44px;
-  min-width: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.comment-close:hover {
-  color: var(--color-text-secondary);
-}
-
-.comment-list {
-  flex: 1;
-  padding: var(--spacing-lg);
-  max-height: 40vh;
-  overflow-y: auto;
-}
-
-.comment-loading {
-  display: flex;
-  justify-content: center;
-  padding: var(--spacing-xl) 0;
-}
-
-.comment-item {
-  display: flex;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
-}
-
-.comment-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-bg-tertiary);
-  flex-shrink: 0;
-  object-fit: cover;
-}
-
-.comment-avatar-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-.comment-content {
-  flex: 1;
-}
-
-.comment-user {
-  font-size: 14px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  display: block;
-  margin-bottom: 4px;
-}
-
-.comment-text {
-  font-size: 14px;
-  color: var(--color-text-primary);
-  line-height: 1.5;
-  display: block;
-  margin-bottom: 4px;
-}
-
-.comment-time {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-}
-
-.comment-input-wrapper {
-  display: flex;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-top: 1px solid var(--color-border-light);
-  padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom));
-}
-
-.comment-input {
-  flex: 1;
-  background: var(--color-bg-primary);
-  border-radius: var(--radius-xl);
-  padding: var(--spacing-md) var(--spacing-lg);
-  font-size: 15px;
-  border: none;
-  outline: none;
-  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
-  min-height: var(--touch-min-size);
-}
-
-.comment-input:focus {
-  background: var(--color-primary-soft);
-  box-shadow: 0 0 0 2px var(--color-primary-soft);
-}
-
-.comment-submit {
-  padding: var(--spacing-md) var(--spacing-xl);
-  background: var(--color-primary-gradient);
-  color: var(--color-text-white);
-  border-radius: var(--radius-xl);
-  font-size: 14px;
-  font-weight: var(--font-weight-semibold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  box-shadow: var(--shadow-sm);
-  min-height: var(--touch-min-size);
-}
-
-.comment-submit:active {
-  transform: scale(0.95);
-  box-shadow: none;
-}
-
-.comment-submit.disabled {
-  background: var(--color-border-light);
-  cursor: not-allowed;
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.2s ease-out forwards;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0.3;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0.3;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.image-preview-mask {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.95);
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.image-preview-container {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.image-preview-close {
-  position: absolute;
-  top: max(20px, env(safe-area-inset-top));
-  right: 20px;
-  z-index: 10;
-  color: rgba(255, 255, 255, 0.9);
-  cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.image-preview-swiper {
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-}
-
-.image-preview-wrapper {
-  display: flex;
-  transition: transform 0.3s ease;
-  width: 100%;
-  height: 100%;
-}
-
-.image-preview-item {
-  min-width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: 20px;
-  box-sizing: border-box;
-}
-
-.image-preview-img {
-  max-width: 100%;
-  max-height: 80%;
-  object-fit: contain;
-  border-radius: var(--radius-md);
-}
-
-.image-preview-counter {
-  position: absolute;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 14px;
-  background: rgba(0, 0, 0, 0.5);
-  padding: 6px 16px;
-  border-radius: var(--radius-full);
-}
-</style>
+<style scoped src="../../styles/home.css"></style>
+<style scoped src="../../styles/home-v5.css"></style>

@@ -1,0 +1,497 @@
+/* 暖阳邻里 v7.1 · 活动与消息：活动中心是蜂蜜金的周末日历；消息是鼠尾草绿的邻里信箱。
+   同一套奶油纸、圆角与轻阴影，用不同自然色区分“相聚的热闹”与“联络的安心”。 */
+.page {
+  color: #744926;
+  background:
+    radial-gradient(820px 400px at 96% -4%, rgba(255, 191, 141, 0.26), transparent 65%),
+    radial-gradient(780px 420px at 2% 1%, rgba(239, 195, 160, 0.38), transparent 68%),
+    linear-gradient(180deg, #FDFBF9 0%, #FBF8F0 60%, #FCF9F6 100%);
+}
+
+/* —— 活动中心：悬浮的玻璃胶囊筛选，不再是一整条“工具条” —— */
+.filter-tabs {
+  top: calc(68px + var(--safe-area-top));
+  left: calc(var(--nav-sidebar-width, 0px) + 24px);
+  right: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6px;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.78);
+  box-shadow: 0 10px 26px rgba(175, 124, 84, 0.10), inset 0 1px 0 #FFFFFF;
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
+
+.filter-tab {
+  flex: 1;
+  max-width: none;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #9E7A5F;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.filter-tab:hover {
+  color: #9C5E2D;
+  background: rgba(249, 239, 231, 0.56);
+  border-color: transparent;
+}
+
+.filter-tab.active {
+  color: #683C19;
+  background: linear-gradient(135deg, #E9BA95 0%, #DD9E6C 100%);
+  border-color: transparent;
+  box-shadow: 0 7px 16px rgba(209, 137, 81, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  font-weight: 800;
+}
+
+.content {
+  max-width: 1180px;
+  padding-top: calc(134px + var(--safe-area-top));
+}
+
+.section-title {
+  gap: 9px;
+  color: #784A26;
+  font-family: var(--font-display, 'Noto Serif SC', 'Songti SC', serif);
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 0.025em;
+}
+
+.section-title .app-icon {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 12px;
+  color: #B26B34;
+  background: #F8F1EC;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+}
+
+.section-count {
+  padding: 5px 13px;
+  border: 1px solid rgba(240, 224, 212, 0.9);
+  border-radius: 999px;
+  color: #A27B5D;
+  background: rgba(255, 253, 248, 0.84);
+  font-weight: 600;
+}
+
+.hot-card,
+.activity-card {
+  border: 1px solid rgba(241, 226, 215, 0.94);
+  border-radius: 26px;
+  background: rgba(255, 253, 248, 0.92);
+  box-shadow: 0 10px 28px rgba(174, 125, 87, 0.085);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.hot-card:hover,
+.activity-card:hover {
+  border-color: rgba(224, 174, 134, 0.92);
+  box-shadow: 0 18px 36px rgba(174, 125, 87, 0.15);
+  transform: translateY(-4px);
+}
+
+.hot-card-title,
+.card-title {
+  color: #744926;
+  font-family: var(--font-display, 'Noto Serif SC', 'Songti SC', serif);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.card-title {
+  font-size: 18px;
+}
+
+.hot-card-meta-item,
+.card-info-item {
+  color: #A27F64;
+}
+
+.card-info-item .app-icon {
+  color: #BD753B;
+  opacity: 1;
+}
+
+.hot-card-category-badge,
+.card-category-badge {
+  background: rgba(255, 253, 248, 0.90);
+  color: #87542D;
+  box-shadow: 0 2px 8px rgba(145, 90, 48, 0.12);
+}
+
+/* —— 邻里信箱：三段式乳白玻璃 Tab + 蓝天色激活态 —— */
+.tabs {
+  width: calc(100% - 40px);
+  max-width: 680px;
+  margin: 22px auto 8px;
+  padding: 6px;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.78);
+  box-shadow: 0 10px 26px rgba(175, 124, 84, 0.10), inset 0 1px 0 #FFFFFF;
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
+
+.tab-item {
+  gap: 6px;
+  padding: 11px 8px;
+  border-radius: 999px;
+  color: #9E7A5F;
+  font-weight: 600;
+  transition: color 0.2s ease, background 0.24s ease, box-shadow 0.24s ease;
+}
+
+.tab-item:hover {
+  color: #9C5E2D;
+  background: rgba(249, 239, 231, 0.46);
+}
+
+.tab-item.active {
+  color: #683C19;
+  background: linear-gradient(135deg, #E9BA95 0%, #DD9E6C 100%);
+  box-shadow: 0 7px 16px rgba(209, 137, 81, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.tab-item.active .tab-icon {
+  color: #683C19;
+}
+
+.tab-item.active .tab-text {
+  color: #683C19;
+  font-weight: 800;
+}
+
+.tabs .unread-dot {
+  background: #F18C57;
+  box-shadow: 0 0 0 3px rgba(241, 140, 87, 0.18);
+}
+
+.tabs .unread-badge {
+  color: #FFFFFF;
+  background: #EF8552;
+  box-shadow: 0 2px 6px rgba(222, 119, 64, 0.22);
+}
+
+.message-list {
+  max-width: 920px;
+  padding: 20px 20px 8px;
+}
+
+.message-item {
+  margin-bottom: 13px;
+  padding: 18px;
+  border: 1px solid rgba(241, 226, 215, 0.92);
+  border-radius: 24px;
+  background: rgba(255, 253, 248, 0.90);
+  box-shadow: 0 9px 24px rgba(174, 125, 87, 0.075);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+.message-item:hover {
+  border-color: rgba(224, 174, 134, 0.92);
+  box-shadow: 0 15px 32px rgba(174, 125, 87, 0.13);
+  transform: translateY(-2px);
+}
+
+.message-item.is-unread {
+  border-color: rgba(244, 188, 149, 0.76);
+  background: linear-gradient(135deg, #FFF9F1 0%, #FFFEFB 100%);
+}
+
+.message-item.is-unread::after {
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #F7A36F, #EE8350);
+}
+
+.message-avatar {
+  border: 2px solid #FFFFFF;
+  background: #F8F1EB;
+  box-shadow: 0 5px 14px rgba(192, 121, 65, 0.16);
+}
+
+.message-title {
+  color: #744926;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.message-title.unread-text {
+  font-weight: 800;
+}
+
+.message-time {
+  color: #AC917B;
+  font-weight: 500;
+}
+
+.message-preview {
+  color: #A17E63;
+  line-height: 1.55;
+}
+
+.new-conversation-bar {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px dashed rgba(215, 152, 103, 0.70);
+  border-radius: 20px;
+  color: #9C5F2F;
+  background: rgba(249, 243, 238, 0.58);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.new-conversation-bar:hover {
+  border-color: rgba(208, 136, 79, 0.88);
+  background: rgba(249, 239, 231, 0.90);
+}
+
+.dialog-panel {
+  border: 1px solid rgba(241, 228, 218, 0.96);
+  border-radius: 28px;
+  background: #FFFDF8;
+  box-shadow: 0 24px 60px rgba(157, 98, 52, 0.20);
+}
+
+.dialog-input,
+.dialog-textarea {
+  border-radius: 15px;
+  border-color: #F1E5DC;
+  background: #FDFBF9;
+  color: #734826;
+}
+
+.dialog-input:focus,
+.dialog-textarea:focus {
+  border-color: #E0AA80;
+  box-shadow: 0 0 0 3px rgba(224, 170, 128, 0.18);
+}
+
+.dialog-btn.confirm,
+.dialog-btn.primary {
+  color: #3D2117;
+  background: linear-gradient(135deg, #FFBD8D, #F28D57);
+  box-shadow: 0 8px 18px rgba(224, 117, 61, 0.22);
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .filter-tabs {
+    top: calc(64px + var(--safe-area-top));
+    left: 14px;
+    right: 14px;
+    padding: 5px;
+    gap: 4px;
+  }
+
+  .filter-tab {
+    padding: 9px 4px;
+    font-size: 12.5px;
+  }
+
+  .content {
+    padding-top: calc(126px + var(--safe-area-top));
+  }
+
+  .tabs {
+    width: calc(100% - 28px);
+    margin-top: 16px;
+  }
+
+  .message-list {
+    padding: 16px 14px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-tab,
+  .hot-card,
+  .activity-card,
+  .tab-item,
+  .message-item {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   v7.1 场景配色：热闹的相聚是蜂蜜金；安心的联络是鼠尾草绿
+   ============================================================ */
+
+/* —— 活动中心：像周末上午刚出炉的蜂蜜面包，温暖、明亮、有活力 —— */
+.page.activities-scene {
+  color: #56382A;
+  background:
+    radial-gradient(860px 420px at 94% -6%, rgba(255, 189, 106, 0.34), transparent 66%),
+    radial-gradient(820px 440px at 0% 2%, rgba(255, 220, 155, 0.40), transparent 68%),
+    linear-gradient(180deg, #FFFCF4 0%, #FFF8EA 58%, #FFFCF7 100%);
+}
+
+.activities-scene .filter-tabs {
+  border-color: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 251, 240, 0.82);
+  box-shadow: 0 10px 26px rgba(181, 118, 53, 0.10), inset 0 1px 0 #FFFFFF;
+}
+
+.activities-scene .filter-tab {
+  color: #937052;
+}
+
+.activities-scene .filter-tab:hover {
+  color: #94601F;
+  background: rgba(255, 239, 208, 0.64);
+}
+
+.activities-scene .filter-tab.active {
+  color: #563517;
+  background: linear-gradient(135deg, #FFDDA0 0%, #F4B55E 100%);
+  box-shadow: 0 7px 17px rgba(206, 143, 51, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+.activities-scene .section-title {
+  color: #654025;
+}
+
+.activities-scene .section-title .app-icon {
+  color: #B5752B;
+  background: #FFF0D5;
+}
+
+.activities-scene .section-count {
+  border-color: #F5E1BE;
+  color: #90704F;
+  background: rgba(255, 253, 246, 0.88);
+}
+
+.activities-scene .hot-card,
+.activities-scene .activity-card {
+  border-color: #F3E1C5;
+  background: rgba(255, 253, 246, 0.94);
+  box-shadow: 0 10px 28px rgba(160, 111, 58, 0.075);
+}
+
+.activities-scene .hot-card:hover,
+.activities-scene .activity-card:hover {
+  border-color: #EFCB94;
+  box-shadow: 0 18px 36px rgba(164, 111, 48, 0.14);
+}
+
+.activities-scene .hot-card-title,
+.activities-scene .card-title {
+  color: #5C3A24;
+}
+
+.activities-scene .hot-card-meta-item,
+.activities-scene .card-info-item {
+  color: #8F725A;
+}
+
+.activities-scene .card-info-item .app-icon {
+  color: #BF802F;
+}
+
+/* —— 消息中心：像窗台边的一盆薄荷，安静、可靠、让人愿意停留 —— */
+.page.messages-scene {
+  color: #384B42;
+  background:
+    radial-gradient(820px 420px at 96% -4%, rgba(255, 190, 139, 0.22), transparent 66%),
+    radial-gradient(820px 450px at 1% 1%, rgba(178, 222, 196, 0.40), transparent 68%),
+    linear-gradient(180deg, #FFFCF7 0%, #F8FAF1 58%, #FFFDF8 100%);
+}
+
+.messages-scene .tabs {
+  border-color: rgba(255, 255, 255, 0.95);
+  background: rgba(250, 253, 245, 0.82);
+  box-shadow: 0 10px 26px rgba(75, 125, 102, 0.11), inset 0 1px 0 #FFFFFF;
+}
+
+.messages-scene .tab-item {
+  color: #698075;
+}
+
+.messages-scene .tab-item:hover {
+  color: #2E6651;
+  background: rgba(224, 243, 231, 0.62);
+}
+
+.messages-scene .tab-item.active {
+  color: #204C3D;
+  background: linear-gradient(135deg, #B5DDC7 0%, #84BEA2 100%);
+  box-shadow: 0 7px 16px rgba(66, 132, 104, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.54);
+}
+
+.messages-scene .tab-item.active .tab-icon,
+.messages-scene .tab-item.active .tab-text {
+  color: #204C3D;
+}
+
+.messages-scene .tabs .unread-dot {
+  background: #EE8957;
+  box-shadow: 0 0 0 3px rgba(238, 137, 87, 0.17);
+}
+
+.messages-scene .tabs .unread-badge {
+  color: #FFFFFF;
+  background: #E9824F;
+  box-shadow: 0 2px 6px rgba(205, 106, 51, 0.22);
+}
+
+.messages-scene .message-item {
+  border-color: #DCE9DC;
+  background: rgba(255, 254, 249, 0.92);
+  box-shadow: 0 9px 24px rgba(71, 115, 95, 0.075);
+}
+
+.messages-scene .message-item:hover {
+  border-color: #B9D6C5;
+  box-shadow: 0 15px 32px rgba(67, 117, 95, 0.13);
+}
+
+.messages-scene .message-item.is-unread {
+  border-color: #F3CDB2;
+  background: linear-gradient(135deg, #FFFCF4 0%, #FFFEFB 100%);
+}
+
+.messages-scene .message-item.is-unread::after {
+  background: linear-gradient(180deg, #FFC18A, #F0915D);
+}
+
+.messages-scene .message-avatar {
+  background: #E8F4EC;
+  box-shadow: 0 5px 14px rgba(73, 130, 105, 0.14);
+}
+
+.messages-scene .message-title {
+  color: #304C40;
+}
+
+.messages-scene .message-time {
+  color: #83978C;
+}
+
+.messages-scene .message-preview {
+  color: #72857A;
+}
+
+.messages-scene .new-conversation-bar {
+  border-color: rgba(113, 170, 145, 0.62);
+  color: #2D6B54;
+  background: rgba(236, 247, 240, 0.64);
+}
+
+.messages-scene .new-conversation-bar:hover {
+  border-color: rgba(76, 149, 120, 0.78);
+  background: rgba(226, 243, 233, 0.92);
+}

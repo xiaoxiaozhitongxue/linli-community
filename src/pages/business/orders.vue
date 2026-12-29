@@ -59,7 +59,7 @@ onMounted(() => {
 .order-price { font-size: 15px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 2px; }
 .order-status { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
 .order-status-paid { background: #FFF3E0; color: #FF9800; }
-.order-status-shipped { background: #E3F2FD; color: #2196F3; }
+.order-status-shipped { background: #F9F0EA; color: #E18039; }
 .order-status-completed { background: #E8F5E9; color: #4CAF50; }
 .order-status-cancelled { background: #FFEBEE; color: #F44336; }
 .empty { text-align: center; color: var(--color-text-muted); padding-top: 60px; font-size: 14px; }

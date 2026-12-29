@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import type { User } from '../types/models'
 import type { UserData, AuthState } from '../types/store'
 import { localStore } from '../services/localStore'
+import { getAccountScope } from '../utils/account'
 
 const user = ref<User | null>(null)
 const token = ref<string>('')
@@ -58,7 +59,7 @@ export function getCurrentUser(): User | null {
     const raw = localStorage.getItem(USER_INFO_KEY)
     if (!raw) return null
     const u = JSON.parse(raw)
-    if (!u || !u.phone) return null
+    if (!u || !(u.phone || u.email || u.id)) return null
     return u
   } catch {
     return null
@@ -84,8 +85,8 @@ export function onLogout(): void {
 }
 
 // --- 用户数据键名 ---
-function getUserDataKey(phone: string): string {
-  return `linli_user_data_${phone}`
+function getUserDataKey(scope: string): string {
+  return `linli_user_data_${scope}`
 }
 
 function initUserData(): UserData {
@@ -104,13 +105,20 @@ export function useAuth() {
   const isLoggedIn = computed(() => !!token.value && !!user.value)
 
   function initAuth(): void {
-    const savedToken = safeGet<string>(TOKEN_KEY, '')
+    // token 是以原始字符串写入的（JWT 不是合法 JSON），不能走 JSON.parse 的 safeGet，
+    // 否则刷新页面时解析失败会被当成未登录并清空登录态。
+    let savedToken = ''
+    try {
+      savedToken = localStorage.getItem(TOKEN_KEY) || ''
+    } catch (e) {
+      console.error(`[store] 读取失败 [${TOKEN_KEY}]:`, e)
+    }
     const savedUser = safeGet<User | null>(USER_INFO_KEY, null)
 
-    if (savedToken && savedUser && savedUser.phone) {
+    if (savedToken && savedUser && getAccountScope(savedUser)) {
       token.value = savedToken
       user.value = savedUser
-      const userDataKey = getUserDataKey(savedUser.phone)
+      const userDataKey = getUserDataKey(getAccountScope(savedUser))
       const savedUserData = safeGet<UserData>(userDataKey, initUserData())
       userData.value = savedUserData
     } else {
@@ -127,21 +135,21 @@ export function useAuth() {
 
     if (newUserData) {
       userData.value = newUserData
-      safeSet(getUserDataKey(newUser.phone), newUserData)
+      safeSet(getUserDataKey(getAccountScope(newUser)), newUserData)
     }
   }
 
   function setUserData(data: UserData): void {
     userData.value = data
     if (user.value) {
-      safeSet(getUserDataKey(user.value.phone), data)
+      safeSet(getUserDataKey(getAccountScope(user.value)), data)
     }
   }
 
   function logout(): void {
-    const phone = user.value?.phone
+    const scope = getAccountScope(user.value)
     onLogout()
-    if (phone) localStore.clearScope(phone)
+    if (scope) localStore.clearScope(scope)
     user.value = null
     token.value = ''
     userData.value = initUserData()
@@ -164,7 +172,9 @@ export function useAuth() {
     setUserData,
     logout,
     updateUser,
-    getCurrentPhone: (): string | null => user.value?.phone || null
+    // 历史命名保留给既有页面；返回值是账号级作用域（手机号 / 邮箱 / 用户 ID）。
+    getCurrentPhone: (): string | null => getAccountScope(user.value) || null,
+    getCurrentScope: (): string | null => getAccountScope(user.value) || null
   }
 }
 

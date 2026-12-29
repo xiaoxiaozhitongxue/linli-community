@@ -151,11 +151,11 @@ const colors = ref([
   { name: '成功绿', value: '#10B981' },
   { name: '警告橙', value: '#F59E0B' },
   { name: '错误红', value: '#EF4444' },
-  { name: '信息蓝', value: '#3B82F6' },
-  { name: '文字主色', value: '#1F2937' },
-  { name: '文字副色', value: '#6B7280' },
-  { name: '文字浅色', value: '#9CA3AF' },
-  { name: '背景色', value: '#F9FAFB' }
+  { name: '信息蓝', value: '#E58D52' },
+  { name: '文字主色', value: '#49372B' },
+  { name: '文字副色', value: '#9A7863' },
+  { name: '文字浅色', value: '#C0AB9D' },
+  { name: '背景色', value: '#FDFBFA' }
 ])
 
 const typography = ref([
@@ -294,7 +294,7 @@ function goBack() {
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: var(--color-bg-secondary, #F3F4F6);
+  background: var(--color-bg-secondary, #F9F5F3);
 }
 
 .icon-card:hover .icon-preview {
@@ -332,7 +332,7 @@ function goBack() {
   height: 48px;
   border-radius: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-  border: 2px solid var(--color-border, #E5E7EB);
+  border: 2px solid var(--color-border, #F0E9E4);
 }
 
 .color-name {
@@ -359,7 +359,7 @@ function goBack() {
   align-items: baseline;
   gap: 12px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--color-border, #E5E7EB);
+  border-bottom: 1px solid var(--color-border, #F0E9E4);
 }
 
 .type-row:last-child {
@@ -401,7 +401,7 @@ function goBack() {
   display: flex;
   justify-content: space-around;
   padding: 8px 0;
-  border-top: 1px solid var(--color-border, #E5E7EB);
+  border-top: 1px solid var(--color-border, #F0E9E4);
   background: var(--color-card-bg, #fff);
   border-radius: 8px;
 }
@@ -425,7 +425,7 @@ function goBack() {
   justify-content: space-around;
   padding: 12px;
   border-radius: 8px;
-  background: var(--color-bg-secondary, #F3F4F6);
+  background: var(--color-bg-secondary, #F9F5F3);
 }
 
 .mock-action {
@@ -447,7 +447,7 @@ function goBack() {
   gap: 6px;
   padding: 8px 16px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #E5E7EB);
+  border: 1px solid var(--color-border, #F0E9E4);
   background: var(--color-card-bg, #fff);
   color: var(--color-text-primary);
   font-size: 14px;
@@ -484,7 +484,7 @@ function goBack() {
 .tips-list code {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
-  background: var(--color-bg-secondary, #F3F4F6);
+  background: var(--color-bg-secondary, #F9F5F3);
   padding: 1px 6px;
   border-radius: 4px;
   color: var(--color-primary, #FF6B35);

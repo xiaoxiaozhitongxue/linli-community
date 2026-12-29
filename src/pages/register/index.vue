@@ -12,23 +12,26 @@
 
       <!-- 注册表单 -->
       <div class="form-section" :class="{ shake: isShaking }">
-        <!-- 手机号输入 -->
-        <div class="input-group" :class="{ error: phoneError }">
-          <div class="input-label">手机号</div>
-          <div class="input-row" :class="{ focused: phoneFocused }">
-            <input 
-              class="input-field" 
-              type="tel" 
-              v-model="phone" 
-              placeholder="请输入手机号"
-              maxlength="11"
-              @focus="onPhoneFocus"
-              @blur="onPhoneBlur"
-              @input="onPhoneInput"
+        <!-- 邮箱输入 -->
+        <div class="input-group" :class="{ error: emailError }">
+          <div class="input-label">邮箱</div>
+          <div class="input-row" :class="{ focused: emailFocused }">
+            <input
+              class="input-field"
+              type="email"
+              v-model="email"
+              placeholder="请输入邮箱，例如 name@example.com"
+              maxlength="254"
+              autocomplete="email"
+              inputmode="email"
+              @focus="onEmailFocus"
+              @blur="onEmailBlur"
+              @input="onEmailInput"
             />
-            <span class="input-icon" :class="{ valid: phoneValid }">✓</span>
+            <span class="input-icon" :class="{ valid: emailValid }">✓</span>
           </div>
-          <div class="error-text" v-if="phoneError">{{ phoneError }}</div>
+          <div class="error-text" v-if="emailError">{{ emailError }}</div>
+          <div class="account-field-tip" v-else>邮箱将作为登录账号，不区分大小写</div>
         </div>
 
         <!-- 密码输入 -->
@@ -40,7 +43,8 @@
               :type="showPassword ? 'text' : 'password'" 
               v-model="password" 
               placeholder="请输入密码（至少6位）"
-              maxlength="20"
+              maxlength="128"
+              autocomplete="new-password"
               @focus="onPasswordFocus"
               @blur="onPasswordBlur"
               @input="onPasswordInput"
@@ -50,6 +54,27 @@
             </span>
           </div>
           <div class="error-text" v-if="passwordError">{{ passwordError }}</div>
+        </div>
+        <!-- 确认密码 -->
+        <div class="input-group" :class="{ error: confirmPasswordError }">
+          <div class="input-label">确认密码</div>
+          <div class="input-row" :class="{ focused: confirmPasswordFocused }">
+            <input
+              class="input-field"
+              :type="showConfirmPassword ? 'text' : 'password'"
+              v-model="confirmPassword"
+              placeholder="请再次输入密码"
+              maxlength="128"
+              autocomplete="new-password"
+              @focus="onConfirmPasswordFocus"
+              @blur="onConfirmPasswordBlur"
+              @input="onConfirmPasswordInput"
+            />
+            <span class="password-toggle" @click="showConfirmPassword = !showConfirmPassword">
+              <AppIcon :name="showConfirmPassword ? 'eye' : 'eye-off'" class="password-toggle" />
+            </span>
+          </div>
+          <div class="error-text" v-if="confirmPasswordError">{{ confirmPasswordError }}</div>
         </div>
 
         <!-- 昵称输入 -->
@@ -69,23 +94,6 @@
             <span class="input-icon" :class="{ valid: nicknameValid }">✓</span>
           </div>
           <div class="error-text" v-if="nicknameError">{{ nicknameError }}</div>
-        </div>
-
-        <!-- 社区选择 -->
-        <div class="input-group" :class="{ error: communityError }">
-          <div class="input-label">所在社区</div>
-          <div class="input-row" :class="{ focused: communityFocused }">
-            <select 
-              class="input-field select-field" 
-              v-model="community"
-              @focus="onCommunityFocus"
-              @blur="onCommunityBlur"
-            >
-              <option value="">请选择社区</option>
-              <option v-for="c in communities" :key="c" :value="c">{{ c }}</option>
-            </select>
-          </div>
-          <div class="error-text" v-if="communityError">{{ communityError }}</div>
         </div>
 
         <!-- 协议 -->
@@ -142,20 +150,19 @@ import { showLoading, hideLoading } from '../../utils/ui'
 import { useAuth } from '../../store'
 import { authService } from '../../services/authService'
 import { getAndClearLoginRedirect } from '../../utils/auth'
-import { COMMUNITY_NAMES } from '../../constants/communities'
+import { isValidEmail, normalizeAccount } from '../../utils/account'
 import AppIcon from '../../components/AppIcon.vue'
 
 const { setUser } = useAuth()
 
-// 社区列表（单一数据源，见 src/constants/communities.ts）
-const communities = COMMUNITY_NAMES
 
 // 表单数据
-const phone = ref('')
+const email = ref('')
 const password = ref('')
+const confirmPassword = ref('')
 const showPassword = ref(false)
+const showConfirmPassword = ref(false)
 const nickname = ref('')
-const community = ref('')
 const agreed = ref(false)
 
 // UI状态
@@ -164,16 +171,16 @@ const isShaking = ref(false)
 const agreementBounce = ref(false)
 
 // 聚焦状态
-const phoneFocused = ref(false)
+const emailFocused = ref(false)
 const passwordFocused = ref(false)
+const confirmPasswordFocused = ref(false)
 const nicknameFocused = ref(false)
-const communityFocused = ref(false)
 
 // 错误状态
-const phoneError = ref('')
+const emailError = ref('')
 const passwordError = ref('')
+const confirmPasswordError = ref('')
 const nicknameError = ref('')
-const communityError = ref('')
 const agreementError = ref('')
 const globalError = ref('')
 
@@ -187,44 +194,45 @@ onUnmounted(() => {
 })
 
 // 验证状态
-const phoneValid = computed(() => phone.value.length === 11 && /^1[3-9]\d{9}$/.test(phone.value))
-const passwordValid = computed(() => password.value.length >= 6)
+const emailValid = computed(() => isValidEmail(email.value))
+const passwordValid = computed(() => password.value.length >= 6 && password.value.length <= 128)
+const confirmPasswordValid = computed(() => confirmPassword.value.length > 0 && confirmPassword.value === password.value)
 const nicknameValid = computed(() => nickname.value.trim().length >= 2)
-const communityValid = computed(() => community.value.trim().length > 0)
-const canRegister = computed(() => phoneValid.value && passwordValid.value && nicknameValid.value && communityValid.value && agreed.value && !isLoading.value)
+const canRegister = computed(() => emailValid.value && passwordValid.value && confirmPasswordValid.value && nicknameValid.value && agreed.value && !isLoading.value)
 
 // 聚焦/失焦处理
-const onPhoneFocus = () => { phoneFocused.value = true }
-const onPhoneBlur = () => { 
-  phoneFocused.value = false
-  validatePhone()
+const onEmailFocus = () => { emailFocused.value = true }
+const onEmailBlur = () => {
+  emailFocused.value = false
+  validateEmail()
+}
+const onEmailInput = () => {
+  if (emailError.value) emailError.value = ''
 }
 const onPasswordFocus = () => { passwordFocused.value = true }
 const onPasswordBlur = () => { 
   passwordFocused.value = false
   validatePassword()
 }
+const onConfirmPasswordFocus = () => { confirmPasswordFocused.value = true }
+const onConfirmPasswordBlur = () => {
+  confirmPasswordFocused.value = false
+  validateConfirmPassword()
+}
 const onNicknameFocus = () => { nicknameFocused.value = true }
 const onNicknameBlur = () => { 
   nicknameFocused.value = false
   validateNickname()
 }
-const onCommunityFocus = () => { communityFocused.value = true }
-const onCommunityBlur = () => { 
-  communityFocused.value = false
-  validateCommunity()
-}
 
 // 输入处理
-const onPhoneInput = () => {
-  // 只允许数字
-  phone.value = phone.value.replace(/\D/g, '')
-  // 清除错误
-  if (phoneError.value) phoneError.value = ''
-}
-
 const onPasswordInput = () => {
   if (passwordError.value) passwordError.value = ''
+  if (confirmPasswordError.value) confirmPasswordError.value = ''
+}
+
+const onConfirmPasswordInput = () => {
+  if (confirmPasswordError.value) confirmPasswordError.value = ''
 }
 
 const onNicknameInput = () => {
@@ -232,20 +240,17 @@ const onNicknameInput = () => {
 }
 
 // 验证
-const validatePhone = () => {
-  if (!phone.value) {
-    phoneError.value = '请输入手机号'
+const validateEmail = () => {
+  if (!email.value.trim()) {
+    emailError.value = '请输入邮箱'
     return false
   }
-  if (phone.value.length !== 11) {
-    phoneError.value = '手机号格式不正确'
+  if (!isValidEmail(email.value)) {
+    emailError.value = '邮箱格式不正确'
     return false
   }
-  if (!/^1[3-9]\d{9}$/.test(phone.value)) {
-    phoneError.value = '手机号格式不正确'
-    return false
-  }
-  phoneError.value = ''
+  email.value = normalizeAccount(email.value)
+  emailError.value = ''
   return true
 }
 
@@ -254,11 +259,24 @@ const validatePassword = () => {
     passwordError.value = '请输入密码'
     return false
   }
-  if (password.value.length < 6) {
-    passwordError.value = '密码至少6位'
+  if (password.value.length < 6 || password.value.length > 128) {
+    passwordError.value = '密码长度需为6-128位'
     return false
   }
   passwordError.value = ''
+  return true
+}
+
+const validateConfirmPassword = () => {
+  if (!confirmPassword.value) {
+    confirmPasswordError.value = '请再次输入密码'
+    return false
+  }
+  if (confirmPassword.value !== password.value) {
+    confirmPasswordError.value = '两次输入的密码不一致'
+    return false
+  }
+  confirmPasswordError.value = ''
   return true
 }
 
@@ -272,15 +290,6 @@ const validateNickname = () => {
     return false
   }
   nicknameError.value = ''
-  return true
-}
-
-const validateCommunity = () => {
-  if (!community.value.trim()) {
-    communityError.value = '请选择所在社区'
-    return false
-  }
-  communityError.value = ''
   return true
 }
 
@@ -323,14 +332,13 @@ const goToLogin = () => {
 // 处理注册
 const handleRegister = async () => {
   // 清除之前的错误
-  phoneError.value = ''
   passwordError.value = ''
+  confirmPasswordError.value = ''
   nicknameError.value = ''
-  communityError.value = ''
   agreementError.value = ''
   
   // 验证所有字段
-  const valid = validatePhone() && validatePassword() && validateNickname() && validateCommunity()
+  const valid = validateEmail() && validatePassword() && validateConfirmPassword() && validateNickname()
   if (!valid) {
     triggerShake()
     return
@@ -346,12 +354,13 @@ const handleRegister = async () => {
     isLoading.value = true
     showLoading('注册中...')
     
-    const result: any = await authService.register({ 
-      phone: phone.value, 
+    const payload: any = {
+      email: normalizeAccount(email.value),
       password: password.value,
-      nickname: nickname.value,
-      community: community.value
-    })
+      confirmPassword: confirmPassword.value,
+      nickname: nickname.value.trim()
+    }
+    const result: any = await authService.register(payload)
     setUser(result.user, result.token, result.userData)
     
     hideLoading()
@@ -385,6 +394,43 @@ const showPrivacy = () => {
 </script>
 
 <style scoped>
+.account-kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: rgba(200, 115, 69, 0.09);
+  border: 1px solid rgba(200, 115, 69, 0.16);
+}
+.account-kind-option {
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: transparent;
+  color: #8a6a5a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.account-kind-option.active {
+  color: #6f3d25;
+  background: #fffaf3;
+  box-shadow: 0 3px 10px rgba(126, 74, 43, 0.12);
+}
+.account-kind-option:focus-visible {
+  outline: 2px solid var(--color-primary, #c87345);
+  outline-offset: 2px;
+}
+.account-field-tip {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9a7e6d;
+}
 .page {
   min-height: 100vh;
   background: var(--color-primary-gradient-soft);

@@ -14,7 +14,7 @@ import type {
 // ========================================================================
 
 export interface LoginRequest {
-  phone: string
+  email: string
   password: string
 }
 
@@ -24,10 +24,11 @@ export interface LoginResponse {
 }
 
 export interface RegisterRequest {
-  phone: string
+  email: string
   password: string
+  confirmPassword: string
   nickname: string
-  community: string
+  community?: string
 }
 
 export interface RegisterResponse {

@@ -16,12 +16,18 @@ export function useLocation() {
    */
   const cityDistrict = computed(() => {
     const result = locationResult.value
-    if (!result) return '定位失败'
-    if (!result.city && !result.district) return '定位失败'
-    if (result.city && result.district) {
-      return `${result.city}-${result.district}`
+    if (result && (result.city || result.district)) {
+      if (result.city && result.district) {
+        return `${result.city}-${result.district}`
+      }
+      return result.city || result.district || ''
     }
-    return result.city || result.district || '定位失败'
+    if (result?.address) return result.address
+    // 只有真实解析结果才展示；定位中/失败时不用注册社区或预设城市冒充当前位置。
+    if (!locating.value && communityName.value && communityName.value !== '点击定位') {
+      return communityName.value
+    }
+    return '点击定位'
   })
 
   async function chooseLocation(opts: { auto?: boolean; registeredCommunity?: string | null } = {}): Promise<LocationResult | null> {
@@ -34,6 +40,8 @@ export function useLocation() {
     lastAutoLocateAt = now
 
     locating.value = true
+    locationResult.value = null
+    communityName.value = '点击定位'
 
     if (hardResetTimer) clearTimeout(hardResetTimer)
     hardResetTimer = setTimeout(() => {
@@ -43,7 +51,7 @@ export function useLocation() {
           communityName.value = '点击定位'
         }
       }
-    }, 20000)
+    }, 26000)
 
     try {
       const result = await getLocation({ forceRefresh: true })
@@ -64,7 +72,9 @@ export function useLocation() {
   }
 
   function startAutoLocate(registeredCommunity?: string | null) {
-    chooseLocation({ auto: true, registeredCommunity }).catch((err) => {
+    // registeredCommunity 仅保留参数兼容，不再作为定位结果的占位展示。
+    void registeredCommunity
+    chooseLocation({ auto: true }).catch((err) => {
       console.warn('[useLocation] 自动定位出错:', err)
     })
   }

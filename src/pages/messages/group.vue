@@ -110,7 +110,7 @@ interface GroupMember {
 }
 
 const route = useRoute()
-const { user } = useAuth()
+const { user, getCurrentPhone } = useAuth()
 const statusBarHeight = ref(20)
 const chatListRef = ref<HTMLElement | null>(null)
 const showMembers = ref(false)
@@ -225,7 +225,7 @@ const loadGroupChat = async () => {
   }
 
   // 本地兜底消息
-  const stored = localStore.getArray<GroupMessage>(getGroupKey(), [])
+  const stored = localStore.getArray<GroupMessage>(getGroupKey(), [], getCurrentPhone() || undefined)
   if (stored.length > 0) {
     messages.value = stored
   } else {
@@ -278,7 +278,7 @@ const loadGroupChat = async () => {
         isSelf: false
       }
     ]
-    localStore.setArray(getGroupKey(), messages.value)
+    localStore.setArray(getGroupKey(), messages.value, getCurrentPhone() || undefined)
   }
   scrollToBottom()
 }
@@ -312,7 +312,7 @@ const loadMoreMessages = async () => {
 }
 
 const saveMessages = () => {
-  localStore.setArray(getGroupKey(), messages.value)
+  localStore.setArray(getGroupKey(), messages.value, getCurrentPhone() || undefined)
 }
 
 const sendMessage = async () => {

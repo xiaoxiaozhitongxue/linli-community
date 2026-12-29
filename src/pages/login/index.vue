@@ -46,26 +46,28 @@
           <!-- 登录表单 -->
           <Transition name="slide-fade">
             <div v-if="currentTab === 'login'" key="login" class="form-panel">
-              <!-- 手机号输入 -->
-              <div class="input-group" :class="{ error: loginForm.phoneError }">
+              <!-- 邮箱登录 -->
+              <div class="input-group" :class="{ error: loginForm.emailError }">
                 <label class="input-label">
                   <AppIcon name="message-circle" class="label-icon" />
-                  手机号
+                  邮箱
                 </label>
-                <div class="input-wrapper" :class="{ focused: loginForm.phoneFocused }">
+                <div class="input-wrapper" :class="{ focused: loginForm.emailFocused }">
                   <input 
-                    v-model="loginForm.phone"
-                    type="tel"
-                    maxlength="11"
-                    placeholder="请输入手机号"
-                    @focus="loginForm.phoneFocused = true"
-                    @blur="validateLoginPhone"
-                    @input="loginForm.phoneError = ''"
+                    v-model="loginForm.email"
+                    type="email"
+                    maxlength="254"
+                    autocomplete="email"
+                    inputmode="email"
+                    placeholder="请输入邮箱，例如 name@example.com"
+                    @focus="loginForm.emailFocused = true"
+                    @blur="validateLoginEmail"
+                    @input="loginForm.emailError = ''"
                     class="input-field"
                   />
-                  <span v-if="isLoginPhoneValid" class="input-valid">✓</span>
+                  <span v-if="isLoginEmailValid" class="input-valid">✓</span>
                 </div>
-                <span v-if="loginForm.phoneError" class="error-hint">{{ loginForm.phoneError }}</span>
+                <span v-if="loginForm.emailError" class="error-hint">{{ loginForm.emailError }}</span>
               </div>
 
               <!-- 密码输入 -->
@@ -78,7 +80,8 @@
                   <input 
                     v-model="loginForm.password"
                     :type="loginForm.showPassword ? 'text' : 'password'"
-                    maxlength="20"
+                    maxlength="128"
+                    autocomplete="current-password"
                     placeholder="请输入密码"
                     @focus="loginForm.passwordFocused = true"
                     @blur="validateLoginPassword"
@@ -119,26 +122,29 @@
           <!-- 注册表单 -->
           <Transition name="slide-fade">
             <div v-if="currentTab === 'register'" key="register" class="form-panel">
-              <!-- 手机号输入 -->
-              <div class="input-group" :class="{ error: registerForm.phoneError }">
+              <!-- 邮箱输入 -->
+              <div class="input-group" :class="{ error: registerForm.emailError }">
                 <label class="input-label">
                   <AppIcon name="message-circle" class="label-icon" />
-                  手机号
+                  邮箱
                 </label>
-                <div class="input-wrapper" :class="{ focused: registerForm.phoneFocused }">
-                  <input 
-                    v-model="registerForm.phone"
-                    type="tel"
-                    maxlength="11"
-                    placeholder="请输入手机号"
-                    @focus="registerForm.phoneFocused = true"
-                    @blur="validateRegisterPhone"
-                    @input="registerForm.phoneError = ''"
+                <div class="input-wrapper" :class="{ focused: registerForm.emailFocused }">
+                  <input
+                    v-model="registerForm.email"
+                    type="email"
+                    maxlength="254"
+                    autocomplete="email"
+                    inputmode="email"
+                    placeholder="请输入邮箱，例如 name@example.com"
+                    @focus="registerForm.emailFocused = true"
+                    @blur="validateRegisterEmail"
+                    @input="registerForm.emailError = ''"
                     class="input-field"
                   />
-                  <span v-if="isRegisterPhoneValid" class="input-valid">✓</span>
+                  <span v-if="isRegisterEmailValid" class="input-valid">✓</span>
                 </div>
-                <span v-if="registerForm.phoneError" class="error-hint">{{ registerForm.phoneError }}</span>
+                <span v-if="registerForm.emailError" class="error-hint">{{ registerForm.emailError }}</span>
+                <span v-else class="account-field-tip">邮箱将作为登录账号，不区分大小写</span>
               </div>
 
               <!-- 密码输入 -->
@@ -151,7 +157,8 @@
                   <input 
                     v-model="registerForm.password"
                     :type="registerForm.showPassword ? 'text' : 'password'"
-                    maxlength="20"
+                    maxlength="128"
+                    autocomplete="new-password"
                     placeholder="请输入密码（至少6位）"
                     @focus="registerForm.passwordFocused = true"
                     @blur="validateRegisterPassword"
@@ -166,6 +173,34 @@
                   </span>
                 </div>
                 <span v-if="registerForm.passwordError" class="error-hint">{{ registerForm.passwordError }}</span>
+              </div>
+
+              <!-- 确认密码 -->
+              <div class="input-group" :class="{ error: registerForm.confirmPasswordError }">
+                <label class="input-label">
+                  <AppIcon name="lock" class="label-icon" />
+                  确认密码
+                </label>
+                <div class="input-wrapper" :class="{ focused: registerForm.confirmPasswordFocused }">
+                  <input
+                    v-model="registerForm.confirmPassword"
+                    :type="registerForm.showConfirmPassword ? 'text' : 'password'"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    placeholder="请再次输入密码"
+                    @focus="registerForm.confirmPasswordFocused = true"
+                    @blur="validateRegisterConfirmPassword"
+                    @input="registerForm.confirmPasswordError = ''"
+                    class="input-field"
+                  />
+                  <span
+                    class="toggle-password"
+                    @click="registerForm.showConfirmPassword = !registerForm.showConfirmPassword"
+                  >
+                    <AppIcon :name="registerForm.showConfirmPassword ? 'eye' : 'eye-off'" class="toggle-password" />
+                  </span>
+                </div>
+                <span v-if="registerForm.confirmPasswordError" class="error-hint">{{ registerForm.confirmPasswordError }}</span>
               </div>
 
               <!-- 昵称输入 -->
@@ -188,29 +223,6 @@
                   <span v-if="isRegisterNicknameValid" class="input-valid">✓</span>
                 </div>
                 <span v-if="registerForm.nicknameError" class="error-hint">{{ registerForm.nicknameError }}</span>
-              </div>
-
-              <!-- 社区选择 -->
-              <div class="input-group" :class="{ error: registerForm.communityError }">
-                <label class="input-label">
-                  <AppIcon name="home" class="label-icon" />
-                  所在社区
-                </label>
-                <div class="input-wrapper select-wrapper" :class="{ focused: registerForm.communityFocused }">
-                  <select 
-                    v-model="registerForm.community"
-                    @focus="registerForm.communityFocused = true"
-                    @blur="validateRegisterCommunity"
-                    @input="registerForm.communityError = ''"
-                    class="input-field select-field"
-                  >
-                    <option value="" disabled>请选择社区</option>
-                    <option v-for="community in communities" :key="community" :value="community">
-                      {{ community }}
-                    </option>
-                  </select>
-                </div>
-                <span v-if="registerForm.communityError" class="error-hint">{{ registerForm.communityError }}</span>
               </div>
 
               <!-- 用户协议 -->
@@ -287,21 +299,19 @@ import { showLoading, hideLoading } from '../../utils/ui'
 import { useAuth } from '../../store'
 import { authService } from '../../services/authService'
 import { getAndClearLoginRedirect } from '../../utils/auth'
+import { isValidEmail, normalizeAccount } from '../../utils/account'
 // B11：社区列表统一引用单一数据源，避免与注册页下拉项不一致
-import { COMMUNITY_NAMES } from '../../constants/communities'
 import AppIcon from '../../components/AppIcon.vue'
 import { navigateTo } from '../../utils/router'
 
 const { setUser } = useAuth()
 
-// 社区列表（单一数据源，见 src/constants/communities.ts）
-const communities = COMMUNITY_NAMES
 
 // 当前标签
 const currentTab = ref<'login' | 'register'>('login')
 const showAgreement = ref<'terms' | 'privacy' | null>(null)
 const agreementContent = computed(() => showAgreement.value === 'privacy'
-  ? '我们仅收集注册所需的手机号、昵称和社区信息，用于提供邻里社区服务；密码经加盐哈希保存，不会以明文存储或对外展示。你可以随时在设置中管理个人资料与注销账号。'
+  ? '我们仅收集注册所需的邮箱和昵称，用于提供邻里社区服务；社区归属可在注册后按需补充。密码经加盐哈希保存，不会以明文存储或对外展示。你的个人内容按账号隔离保存。你可以随时在设置中管理个人资料与注销账号。'
   : '欢迎使用邻里社区。用户应遵守法律法规与公序良俗，不得发布虚假、侵权或骚扰他人的内容；平台有权对违规内容进行删除或限制发布。使用本服务即表示你理解并同意上述条款。'
 )
 
@@ -311,31 +321,32 @@ let globalErrorTimer: number | null = null
 
 // 登录表单
 const loginForm = reactive({
-  phone: '',
+  email: '',
   password: '',
   showPassword: false,
-  phoneFocused: false,
+  emailFocused: false,
   passwordFocused: false,
-  phoneError: '',
+  emailError: '',
   passwordError: '',
   isLoading: false
 })
 
 // 注册表单
 const registerForm = reactive({
-  phone: '',
+  email: '',
   password: '',
+  confirmPassword: '',
   nickname: '',
-  community: '',
   showPassword: false,
-  phoneFocused: false,
+  showConfirmPassword: false,
+  emailFocused: false,
   passwordFocused: false,
+  confirmPasswordFocused: false,
   nicknameFocused: false,
-  communityFocused: false,
-  phoneError: '',
+  emailError: '',
   passwordError: '',
+  confirmPasswordError: '',
   nicknameError: '',
-  communityError: '',
   agreementError: '',
   agreed: false,
   isLoading: false
@@ -347,19 +358,19 @@ const handleForgotPassword = () => {
 }
 
 // 验证状态
-const isLoginPhoneValid = computed(() => loginForm.phone.length === 11 && /^1[3-9]\d{9}$/.test(loginForm.phone))
+const isLoginEmailValid = computed(() => isValidEmail(loginForm.email))
 const isLoginPasswordValid = computed(() => loginForm.password.length >= 6)
-const canLogin = computed(() => isLoginPhoneValid.value && isLoginPasswordValid.value && !loginForm.isLoading)
+const canLogin = computed(() => isLoginEmailValid.value && isLoginPasswordValid.value && !loginForm.isLoading)
 
-const isRegisterPhoneValid = computed(() => registerForm.phone.length === 11 && /^1[3-9]\d{9}$/.test(registerForm.phone))
-const isRegisterPasswordValid = computed(() => registerForm.password.length >= 6)
+const isRegisterEmailValid = computed(() => isValidEmail(registerForm.email))
+const isRegisterPasswordValid = computed(() => registerForm.password.length >= 6 && registerForm.password.length <= 128)
+const isRegisterConfirmPasswordValid = computed(() => registerForm.confirmPassword.length > 0 && registerForm.confirmPassword === registerForm.password)
 const isRegisterNicknameValid = computed(() => registerForm.nickname.trim().length >= 2)
-const isRegisterCommunityValid = computed(() => registerForm.community.trim().length > 0)
 const canRegister = computed(() => 
-  isRegisterPhoneValid.value && 
+  isRegisterEmailValid.value &&
   isRegisterPasswordValid.value && 
+  isRegisterConfirmPasswordValid.value &&
   isRegisterNicknameValid.value && 
-  isRegisterCommunityValid.value && 
   registerForm.agreed && 
   !registerForm.isLoading
 )
@@ -370,13 +381,13 @@ const switchTab = (tab: 'login' | 'register') => {
   currentTab.value = tab
   // 清除错误
   if (tab === 'login') {
-    loginForm.phoneError = ''
+    loginForm.emailError = ''
     loginForm.passwordError = ''
   } else {
-    registerForm.phoneError = ''
+    registerForm.emailError = ''
     registerForm.passwordError = ''
+    registerForm.confirmPasswordError = ''
     registerForm.nicknameError = ''
-    registerForm.communityError = ''
     registerForm.agreementError = ''
   }
   globalError.value = ''
@@ -391,18 +402,20 @@ const showGlobalError = (message: string) => {
   }, 5000)
 }
 
-// 登录验证
-const validateLoginPhone = () => {
-  loginForm.phoneFocused = false
-  if (!loginForm.phone) {
-    loginForm.phoneError = '请输入手机号'
+// 登录验证：仅接受邮箱
+const validateLoginEmail = () => {
+  loginForm.emailFocused = false
+  const value = loginForm.email.trim()
+  if (!value) {
+    loginForm.emailError = '请输入邮箱'
     return false
   }
-  if (loginForm.phone.length !== 11 || !/^1[3-9]\d{9}$/.test(loginForm.phone)) {
-    loginForm.phoneError = '手机号格式不正确'
+  if (!isValidEmail(value)) {
+    loginForm.emailError = '邮箱格式不正确'
     return false
   }
-  loginForm.phoneError = ''
+  loginForm.email = normalizeAccount(value)
+  loginForm.emailError = ''
   return true
 }
 
@@ -421,17 +434,18 @@ const validateLoginPassword = () => {
 }
 
 // 注册验证
-const validateRegisterPhone = () => {
-  registerForm.phoneFocused = false
-  if (!registerForm.phone) {
-    registerForm.phoneError = '请输入手机号'
+const validateRegisterEmail = () => {
+  registerForm.emailFocused = false
+  if (!registerForm.email.trim()) {
+    registerForm.emailError = '请输入邮箱'
     return false
   }
-  if (registerForm.phone.length !== 11 || !/^1[3-9]\d{9}$/.test(registerForm.phone)) {
-    registerForm.phoneError = '手机号格式不正确'
+  if (!isValidEmail(registerForm.email)) {
+    registerForm.emailError = '邮箱格式不正确'
     return false
   }
-  registerForm.phoneError = ''
+  registerForm.email = normalizeAccount(registerForm.email)
+  registerForm.emailError = ''
   return true
 }
 
@@ -441,11 +455,25 @@ const validateRegisterPassword = () => {
     registerForm.passwordError = '请输入密码'
     return false
   }
-  if (registerForm.password.length < 6) {
-    registerForm.passwordError = '密码至少6位'
+  if (registerForm.password.length < 6 || registerForm.password.length > 128) {
+    registerForm.passwordError = '密码长度需为6-128位'
     return false
   }
   registerForm.passwordError = ''
+  return true
+}
+
+const validateRegisterConfirmPassword = () => {
+  registerForm.confirmPasswordFocused = false
+  if (!registerForm.confirmPassword) {
+    registerForm.confirmPasswordError = '请再次输入密码'
+    return false
+  }
+  if (registerForm.confirmPassword !== registerForm.password) {
+    registerForm.confirmPasswordError = '两次输入的密码不一致'
+    return false
+  }
+  registerForm.confirmPasswordError = ''
   return true
 }
 
@@ -463,24 +491,14 @@ const validateRegisterNickname = () => {
   return true
 }
 
-const validateRegisterCommunity = () => {
-  registerForm.communityFocused = false
-  if (!registerForm.community.trim()) {
-    registerForm.communityError = '请选择所在社区'
-    return false
-  }
-  registerForm.communityError = ''
-  return true
-}
-
 // 处理登录
 const router = useRouter()
 
 const handleLogin = async () => {
-  loginForm.phoneError = ''
+  loginForm.emailError = ''
   loginForm.passwordError = ''
 
-  const valid = validateLoginPhone() && validateLoginPassword()
+  const valid = validateLoginEmail() && validateLoginPassword()
   if (!valid) return
 
   try {
@@ -488,7 +506,7 @@ const handleLogin = async () => {
     showLoading('登录中...')
 
     const result: any = await authService.login({
-      phone: loginForm.phone,
+      email: normalizeAccount(loginForm.email),
       password: loginForm.password
     })
     
@@ -523,13 +541,13 @@ const handleLogin = async () => {
 
 // 处理注册
 const handleRegister = async () => {
-  registerForm.phoneError = ''
+  registerForm.emailError = ''
   registerForm.passwordError = ''
+  registerForm.confirmPasswordError = ''
   registerForm.nicknameError = ''
-  registerForm.communityError = ''
   registerForm.agreementError = ''
 
-  const valid = validateRegisterPhone() && validateRegisterPassword() && validateRegisterNickname() && validateRegisterCommunity()
+  const valid = validateRegisterEmail() && validateRegisterPassword() && validateRegisterConfirmPassword() && validateRegisterNickname()
   if (!valid) return
 
   if (!registerForm.agreed) {
@@ -541,12 +559,13 @@ const handleRegister = async () => {
     registerForm.isLoading = true
     showLoading('注册中...')
 
-    const result: any = await authService.register({
-      phone: registerForm.phone,
+    const payload: any = {
+      email: normalizeAccount(registerForm.email),
       password: registerForm.password,
-      nickname: registerForm.nickname,
-      community: registerForm.community
-    })
+      confirmPassword: registerForm.confirmPassword,
+      nickname: registerForm.nickname.trim()
+    }
+    const result: any = await authService.register(payload)
     setUser(result.user, result.token, result.userData)
 
     hideLoading()
@@ -1126,5 +1145,45 @@ const handleRegister = async () => {
   .submit-btn {
     height: 44px;
   }
+}
+
+/* 注册方式切换与账号输入提示：沿用暖阳版陶土橙 / 米白语言 */
+.account-kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: rgba(200, 115, 69, 0.09);
+  border: 1px solid rgba(200, 115, 69, 0.16);
+}
+.account-kind-option {
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: transparent;
+  color: #8a6a5a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.account-kind-option.active {
+  color: #6f3d25;
+  background: #fffaf3;
+  box-shadow: 0 3px 10px rgba(126, 74, 43, 0.12);
+}
+.account-kind-option:focus-visible {
+  outline: 2px solid var(--color-primary, #c87345);
+  outline-offset: 2px;
+}
+.account-field-tip {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9a7e6d;
 }
 </style>

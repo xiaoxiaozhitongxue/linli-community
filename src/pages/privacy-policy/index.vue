@@ -18,7 +18,7 @@
         <h2 class="clause-title">一、信息收集</h2>
         <div class="clause-body">
           <p>1.1 您在注册账户时，我们将收集您提供的以下信息：</p>
-          <p class="sub-item">（1）手机号码：用于账户注册、登录验证和身份识别；</p>
+          <p class="sub-item">（1）邮箱地址：用于账户注册、登录、身份识别及账号安全通知；</p>
           <p class="sub-item">（2）昵称：用于在平台内展示您的身份；</p>
           <p class="sub-item">（3）社区信息：用于为您提供所在社区的相关服务；</p>
           <p class="sub-item">（4）头像、性别、生日、个人简介等（可选）：用于完善您的个人资料。</p>
