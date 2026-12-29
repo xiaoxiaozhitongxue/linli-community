@@ -22,10 +22,16 @@ export const userService = {
   getMyActivities: (params?: { page?: number; limit?: number }): Promise<PaginatedResponse<Activity>> =>
     get<PaginatedResponse<Activity>>('/api/user/activities', params).then((r) => r.data),
 
-  getTaskStats: (): Promise<TaskStats> =>
-    get<{ stats: TaskStats }>('/api/tasks/my')
-      .then((r) => (r.data && r.data.stats) || { published: 0, accepted: 0, total: 0 })
-      .catch(() => ({ published: 0, accepted: 0, total: 0 })),
+  getTaskStats: (): Promise<TaskStats> => {
+    const empty: TaskStats = {
+      total: 0,
+      published: { all: 0, pending: 0, in_progress: 0, completed: 0 },
+      accepted: { all: 0, pending: 0, in_progress: 0, completed: 0 }
+    }
+    return get<{ stats: TaskStats }>('/api/tasks/my')
+      .then((r) => (r.data && r.data.stats) || empty)
+      .catch(() => empty)
+  },
 
   getOnlineUsers: (): Promise<User[]> =>
     get<OnlineUsersResponse>('/api/users', { online: '1', limit: 20 })

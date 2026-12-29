@@ -19,7 +19,10 @@
         </template>
         <div class="message-bubble" :class="{ 'bubble-self': msg.isSelf, 'bubble-other': !msg.isSelf }" v-if="!msg.isSystem">
           <div class="bubble-content">{{ msg.content }}</div>
-          <div class="bubble-time">{{ formatTime(msg.time || msg.createdAt || 0) }}</div>
+          <div class="bubble-time">
+            <span v-if="msg.failed" class="send-failed" @click="retrySend(msg)">发送失败 · 点击重发</span>
+            <span v-else>{{ formatTime(msg.time || msg.createdAt || 0) }}</span>
+          </div>
         </div>
         <div class="system-message" v-else>
           {{ msg.content }}
@@ -64,6 +67,7 @@ interface ChatMessage {
   createdAt?: number
   isSelf: boolean
   isSystem?: boolean
+  failed?: boolean
 }
 
 const route = useRoute()
@@ -86,8 +90,16 @@ const hasMore = ref(false)
 
 const formatTime = (timeStr: string | number) => {
   if (!timeStr) return ''
-  const ts = typeof timeStr === 'number' ? timeStr : Number(timeStr)
-  const time = new Date(ts > 1e12 ? ts : ts * 1000)
+  // 兼容秒级/毫秒级时间戳与 ISO 字符串
+  let ms: number
+  if (typeof timeStr === 'number' || /^\d{10,13}$/.test(String(timeStr))) {
+    const ts = Number(timeStr)
+    ms = ts > 1e12 ? ts : ts * 1000
+  } else {
+    ms = new Date(timeStr).getTime()
+  }
+  if (!Number.isFinite(ms)) return ''
+  const time = new Date(ms)
   return time.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
 }
 
@@ -143,29 +155,9 @@ const loadMessages = async () => {
   if (stored.length > 0) {
     messages.value = stored
   } else {
-    // 初始示例消息
-    messages.value = [
-      {
-        id: '1',
-        content: '你好啊，最近怎么样？',
-        time: new Date(Date.now() - 3600000).toISOString(),
-        isSelf: false
-      },
-      {
-        id: '2',
-        content: '挺好的，谢谢关心！',
-        time: new Date(Date.now() - 3500000).toISOString(),
-        isSelf: true
-      },
-      {
-        id: '3',
-        content: '那就好，有空一起吃饭啊',
-        time: new Date(Date.now() - 3400000).toISOString(),
-        isSelf: false
-      }
-    ]
-    localStore.setArray(getChatKey(), messages.value)
+    messages.value = []
   }
+  if (chatId.value) startPolling()
   scrollToBottom()
 }
 
@@ -203,7 +195,12 @@ const sendMessage = async () => {
   if (!text || sending.value) return
 
   sending.value = true
+  inputText.value = ''
+  await deliverMessage(text)
+  sending.value = false
+}
 
+const deliverMessage = async (text: string) => {
   // 乐观更新
   const tempId = Date.now().toString()
   const newMsg: ChatMessage = {
@@ -213,7 +210,6 @@ const sendMessage = async () => {
     isSelf: true
   }
   messages.value.push(newMsg)
-  inputText.value = ''
   scrollToBottom()
 
   // 尝试发送到后端
@@ -233,13 +229,21 @@ const sendMessage = async () => {
       }
       saveMessages()
     } catch (e) {
-      // 发送失败但保留本地消息
+      const idx = messages.value.findIndex(m => m.id === tempId)
+      if (idx >= 0) messages.value[idx] = { ...messages.value[idx], failed: true }
       saveMessages()
+      toastError('发送失败，请点击重发')
     }
   } else {
     saveMessages()
   }
-  sending.value = false
+}
+
+const retrySend = async (msg: ChatMessage) => {
+  const idx = messages.value.findIndex(m => m.id === msg.id)
+  if (idx < 0) return
+  messages.value.splice(idx, 1)
+  await deliverMessage(msg.content)
 }
 
 // ============ 实时轮询（每5秒拉取最新消息）============
@@ -388,6 +392,12 @@ onUnmounted(() => {
 
 .bubble-other .bubble-time {
   text-align: left;
+}
+
+.send-failed {
+  color: var(--color-error, #ef4444);
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 .system-message {

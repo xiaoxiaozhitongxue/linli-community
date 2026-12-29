@@ -62,6 +62,14 @@
                 <span class="preview-desc">{{ item.target.location }}</span>
               </div>
             </div>
+
+            <!-- 评论类型 -->
+            <div v-if="item.target_type === 'comment'" class="comment-preview">
+              <span class="post-preview-text">{{ item.target.content }}</span>
+              <div class="post-preview-meta">
+                <span class="meta-text">{{ item.target.user?.nickname || '用户' }}</span>
+              </div>
+            </div>
           </div>
         </div>
 

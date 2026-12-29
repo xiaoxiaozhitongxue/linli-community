@@ -61,6 +61,11 @@ export class Database {
     }
   }
 
+  /** 执行多条 SQL（如 FTS5 虚拟表与触发器初始化） */
+  async exec(sql) {
+    return await this.db.exec(sql)
+  }
+
   async insert(table, data) {
     const keys = Object.keys(data)
     const values = Object.values(data).map(v => (v === undefined ? null : v))

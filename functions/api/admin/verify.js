@@ -4,33 +4,15 @@
 // ============================================================================
 import { getDb } from '../../lib/db.js'
 import { createResponse, createErrorResponse } from '../../lib/response.js'
-import { parseJsonBody } from '../../lib/utils.js'
+import { requireAdmin } from '../../lib/auth.js'
 
 export async function onRequestPost(context) {
   try {
-    const db = getDb(context)
-    const body = await parseJsonBody(context.request)
-    const { phone } = body
-
-    if (!phone) {
-      return createErrorResponse(400, '请输入手机号')
+    const authError = await requireAdmin(context)
+    if (authError) {
+      return authError
     }
-
-    // 查找用户并验证管理员身份
-    // 使用 is_verified=1 作为管理员判定条件
-    const user = await db.get(
-      `SELECT id, nickname, phone, role, is_verified FROM users WHERE phone = ?`,
-      [phone]
-    )
-
-    if (!user) {
-      return createErrorResponse(403, '用户不存在')
-    }
-
-    // 检查是否为已认证用户（is_verified=1）
-    if (!user.is_verified) {
-      return createErrorResponse(403, '无管理员权限：该用户未通过认证')
-    }
+    const user = context.user
 
     return createResponse({
       user: {

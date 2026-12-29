@@ -70,25 +70,20 @@ export async function onRequestPost(context) {
       return createErrorResponse(403, '只有任务发布者或帮助者才能完成任务')
     }
 
-    // 任务状态必须是 in_progress 才能完成
-    if (task.status !== 'in_progress') {
-      return createErrorResponse(400, '任务状态不允许完成，当前状态：' + task.status)
-    }
-
-    // 更新任务状态
-    await db.run(`
-      UPDATE tasks 
-      SET status = 'completed', updated_at = ?
-      WHERE id = ?
-    `, [now(), id])
-
-    // 增加帮助者的信用积分
+    // 条件更新 + 积分调整放进同一批次，防止并发重复加分或状态与积分不一致
+    const statements = [{
+      sql: `UPDATE tasks SET status = 'completed', updated_at = ? WHERE id = ? AND status = 'in_progress'`,
+      params: [now(), id]
+    }]
     if (task.helper_id) {
-      await db.run(`
-        UPDATE users 
-        SET credit_score = credit_score + 5, updated_at = ?
-        WHERE id = ?
-      `, [now(), task.helper_id])
+      statements.push({
+        sql: `UPDATE users SET credit_score = credit_score + 5, updated_at = ? WHERE id = ?`,
+        params: [now(), task.helper_id]
+      })
+    }
+    const results = await db.batch(statements)
+    if (!results?.[0]?.meta?.changes) {
+      return createErrorResponse(400, '任务状态不允许完成，当前状态：' + task.status)
     }
 
     const updatedTask = await getTaskById(db, id)

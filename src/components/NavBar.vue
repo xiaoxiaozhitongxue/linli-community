@@ -49,12 +49,13 @@ import { useRouter } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 
 const props = withDefaults(defineProps<{
-  title: string
+  title?: string
   showBack?: boolean
   fixed?: boolean
   actionText?: string
   backUrl?: string
 }>(), {
+  title: '',
   showBack: true,
   fixed: false
 })

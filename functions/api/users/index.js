@@ -8,6 +8,10 @@ import {
 
 export async function onRequestGet(context) {
   try {
+    const authError = await requireAuth(context)
+    if (authError) {
+      return authError
+    }
     const { request } = context
     const params = getQueryParams(request)
 
@@ -41,8 +45,8 @@ export async function onRequestGet(context) {
     }
 
     if (search) {
-      whereClauses.push('(nickname LIKE ? OR phone LIKE ?)')
-      whereParams.push(`%${search}%`, `%${search}%`)
+      whereClauses.push('nickname LIKE ?')
+      whereParams.push(`%${search}%`)
     }
 
     const whereClause = whereClauses.length > 0
@@ -58,8 +62,8 @@ export async function onRequestGet(context) {
     const orderBy = onlineOnly ? 'last_active_at DESC' : 'created_at DESC'
 
     const sql = `
-      SELECT id, phone, nickname, avatar, gender, birthday,
-             community, address, bio, role, credit_score, is_verified,
+      SELECT id, nickname, avatar, gender,
+             community, bio, role, credit_score, is_verified,
              created_at, last_active_at
       FROM users
       ${whereClause}
@@ -70,13 +74,10 @@ export async function onRequestGet(context) {
 
     const safeUsers = users.map(user => ({
       id: user.id,
-      phone: user.phone,
       nickname: user.nickname,
       avatar: user.avatar,
       gender: user.gender,
-      birthday: user.birthday,
       community: user.community,
-      address: user.address,
       bio: user.bio,
       role: user.role,
       credit_score: user.credit_score,

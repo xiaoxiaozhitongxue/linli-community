@@ -12,6 +12,7 @@
         <span>{{ locating ? '定位中...' : '自动定位' }}</span>
       </button>
       <span v-if="located" class="locate-done">已定位 ✓</span>
+      <span v-if="locateError" class="locate-error">{{ locateError }}</span>
     </div>
 
     <!-- 国家（固定显示） -->
@@ -254,6 +255,11 @@ async function handleLocate() {
   font-size: 13px;
   color: var(--color-success);
   font-weight: 500;
+}
+
+.locate-error {
+  font-size: 12px;
+  color: var(--color-error, #ef4444);
 }
 
 .field-row {

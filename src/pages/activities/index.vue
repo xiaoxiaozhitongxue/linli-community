@@ -286,7 +286,13 @@ const formatFullDate = (timestamp: number) => {
 }
 
 const changeFilter = (value: string) => {
+  if (currentFilter.value === value) return
   currentFilter.value = value
+  loading.value = true
+  activities.value = []
+  hasMore.value = true
+  currentPage.value = 1
+  fetchActivities(1, true)
 }
 
 const fetchActivities = async (page: number = 1, isRefresh: boolean = false) => {

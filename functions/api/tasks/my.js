@@ -95,21 +95,28 @@ export async function onRequestGet(context) {
     const acceptedTasks = tasks.filter(t => t.helper_id === user.id).map(formatTask)
     const formattedTasks = tasks.map(formatTask)
 
-    // 按状态分组统计
+    // 按状态分组统计（基于全量数据，不受分页影响）
+    const publishedRows = await db.query(
+      'SELECT status, COUNT(*) as cnt FROM tasks WHERE user_id = ? GROUP BY status',
+      [user.id]
+    )
+    const acceptedRows = await db.query(
+      'SELECT status, COUNT(*) as cnt FROM tasks WHERE helper_id = ? GROUP BY status',
+      [user.id]
+    )
+    const buildStats = (rows) => {
+      const byStatus = Object.fromEntries(rows.map(r => [r.status, r.cnt]))
+      return {
+        all: rows.reduce((sum, r) => sum + r.cnt, 0),
+        pending: byStatus.pending || 0,
+        in_progress: byStatus.in_progress || 0,
+        completed: byStatus.completed || 0
+      }
+    }
     const stats = {
       total: totalResult.count,
-      published: {
-        all: publishedTasks.length,
-        pending: publishedTasks.filter(t => t.status === 'pending').length,
-        in_progress: publishedTasks.filter(t => t.status === 'in_progress').length,
-        completed: publishedTasks.filter(t => t.status === 'completed').length
-      },
-      accepted: {
-        all: acceptedTasks.length,
-        pending: acceptedTasks.filter(t => t.status === 'pending').length,
-        in_progress: acceptedTasks.filter(t => t.status === 'in_progress').length,
-        completed: acceptedTasks.filter(t => t.status === 'completed').length
-      }
+      published: buildStats(publishedRows),
+      accepted: buildStats(acceptedRows)
     }
 
     return createResponse({

@@ -232,8 +232,13 @@ const openTaskCount = computed(() => {
 })
 
 const todayCount = computed(() => {
+  const startOfDay = new Date()
+  startOfDay.setHours(0, 0, 0, 0)
+  const startMs = startOfDay.getTime()
   return displayTasks.value.filter(t => {
-    return t.status === 'pending' || t.status === 'in_progress'
+    const raw = Number(t.createTime) || 0
+    const ms = raw > 1e12 ? raw : raw * 1000
+    return ms >= startMs
   }).length
 })
 
@@ -244,6 +249,8 @@ const getCategoryName = (category: string) => {
     shopping: '买菜',
     pet: '遛狗',
     child: '接孩子',
+    help: '邻里帮忙',
+    companionship: '陪伴',
     other: '其他'
   }
   return map[category] || ''

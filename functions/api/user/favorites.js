@@ -26,14 +26,14 @@ export async function onRequestGet(context) {
       SELECT 
         l.*
       FROM likes l
-      WHERE l.user_id = ? AND l.target_type IN ('post', 'activity')
+      WHERE l.user_id = ? AND l.target_type IN ('post', 'activity', 'comment')
       ORDER BY l.created_at DESC
       LIMIT ? OFFSET ?
     `, [user.id, limit, offset])
 
     const totalCount = await db.get(`
       SELECT COUNT(*) as count FROM likes 
-      WHERE user_id = ? AND target_type IN ('post', 'activity')
+      WHERE user_id = ? AND target_type IN ('post', 'activity', 'comment')
     `, [user.id])
 
     const formattedFavorites = []
@@ -75,6 +75,24 @@ export async function onRequestGet(context) {
               id: activity.user_id,
               nickname: activity.nickname,
               avatar: activity.avatar
+            }
+          }
+        }
+      } else if (favorite.target_type === 'comment') {
+        const comment = await db.get(`
+          SELECT c.*, u.nickname, u.avatar
+          FROM comments c
+          JOIN users u ON c.user_id = u.id
+          WHERE c.id = ?
+        `, [favorite.target_id])
+
+        if (comment) {
+          target = {
+            ...comment,
+            user: {
+              id: comment.user_id,
+              nickname: comment.nickname,
+              avatar: comment.avatar
             }
           }
         }

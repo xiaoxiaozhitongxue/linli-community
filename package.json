@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --port 8080 --host",
     "build": "vite build",
+    "typecheck": "vue-tsc --noEmit",
     "preview": "vite preview --port 8080",
     "serve:api": "wrangler pages dev ./dist --port 8787",
     "cloudflare:dev": "wrangler pages dev ./dist",

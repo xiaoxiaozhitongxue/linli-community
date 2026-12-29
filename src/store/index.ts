@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import type { User } from '../types/models'
 import type { UserData, AuthState } from '../types/store'
+import { localStore } from '../services/localStore'
 
 const user = ref<User | null>(null)
 const token = ref<string>('')
@@ -65,7 +66,11 @@ export function getCurrentUser(): User | null {
 }
 
 export function isLoggedIn(): boolean {
-  return !!getCurrentUser()
+  try {
+    return !!localStorage.getItem(TOKEN_KEY) && !!getCurrentUser()
+  } catch {
+    return false
+  }
 }
 
 export function onLoginSuccess(newUser: User, newToken: string): void {
@@ -96,21 +101,21 @@ function initUserData(): UserData {
 }
 
 export function useAuth() {
-  const isLoggedIn = computed(() => !!token.value || !!user.value)
+  const isLoggedIn = computed(() => !!token.value && !!user.value)
 
   function initAuth(): void {
     const savedToken = safeGet<string>(TOKEN_KEY, '')
     const savedUser = safeGet<User | null>(USER_INFO_KEY, null)
 
-    if (savedToken) {
+    if (savedToken && savedUser && savedUser.phone) {
       token.value = savedToken
-    }
-
-    if (savedUser) {
       user.value = savedUser
       const userDataKey = getUserDataKey(savedUser.phone)
       const savedUserData = safeGet<UserData>(userDataKey, initUserData())
       userData.value = savedUserData
+    } else {
+      safeRemove(TOKEN_KEY)
+      safeRemove(USER_INFO_KEY)
     }
   }
 
@@ -134,7 +139,9 @@ export function useAuth() {
   }
 
   function logout(): void {
+    const phone = user.value?.phone
     onLogout()
+    if (phone) localStore.clearScope(phone)
     user.value = null
     token.value = ''
     userData.value = initUserData()

@@ -27,30 +27,25 @@ export async function onRequestPost(context) {
       return createErrorResponse(400, '活动已结束或已取消')
     }
 
-    if (activity.max_participants && activity.current_participants >= activity.max_participants) {
-      return createErrorResponse(400, '活动名额已满')
-    }
-
-    const existingParticipant = await db.get(`
-      SELECT id FROM activity_participants 
-      WHERE activity_id = ? AND user_id = ?
-    `, [id, user.id])
-
-    if (existingParticipant) {
-      return createErrorResponse(400, '已报名该活动')
-    }
-
     const participantId = crypto.randomUUID()
-    await db.run(`
+    // 单条条件 INSERT，避免并发重复报名/超员；current_participants 由数据库触发器维护。
+    const insertResult = await db.run(`
       INSERT INTO activity_participants (id, activity_id, user_id, joined_at, status)
-      VALUES (?, ?, ?, ?, 'registered')
-    `, [participantId, id, user.id, now()])
+      SELECT ?, ?, ?, ?, 'registered'
+      WHERE NOT EXISTS (
+        SELECT 1 FROM activity_participants WHERE activity_id = ? AND user_id = ?
+      )
+      AND (SELECT current_participants FROM activities WHERE id = ?)
+          < COALESCE((SELECT max_participants FROM activities WHERE id = ?), 999999)
+    `, [participantId, id, user.id, now(), id, user.id, id, id])
 
-    await db.run(`
-      UPDATE activities 
-      SET current_participants = current_participants + 1, updated_at = ?
-      WHERE id = ?
-    `, [now(), id])
+    if (!insertResult?.meta?.changes) {
+      const existingParticipant = await db.get(
+        'SELECT id FROM activity_participants WHERE activity_id = ? AND user_id = ?',
+        [id, user.id]
+      )
+      return createErrorResponse(400, existingParticipant ? '已报名该活动' : '活动名额已满')
+    }
 
     const participant = await db.get(`
       SELECT * FROM activity_participants WHERE id = ?

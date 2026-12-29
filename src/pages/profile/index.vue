@@ -117,7 +117,6 @@
               <span class="menu-list-text">消息中心</span>
             </div>
             <div class="menu-list-right">
-              <span class="menu-list-badge" v-if="hasUnreadNotification">有未读</span>
               <span class="menu-list-arrow">›</span>
             </div>
           </div>
@@ -173,7 +172,6 @@ import { showModal } from '../../utils/ui'
 const { user, logout: authLogout, isLoggedIn, initAuth, updateUser } = useAuth()
 const statusBarHeight = ref(20)
 const loading = ref(false)
-const hasUnreadNotification = ref(true)
 
 const taskStats = ref({
   published: {
@@ -207,6 +205,10 @@ const loadUserProfile = async () => {
 const loadTaskStats = async () => {
   try {
     const result = await taskService.getMyTasks()
+    if (result.stats?.published && result.stats?.accepted) {
+      taskStats.value = result.stats
+      return
+    }
     const myPublished = result.published || []
     const myAccepted = result.accepted || []
 
@@ -214,14 +216,14 @@ const loadTaskStats = async () => {
       all: myPublished.length,
       pending: myPublished.filter((t: any) => t.status === 'pending' || t.status === 'open').length,
       in_progress: myPublished.filter((t: any) => t.status === 'in_progress' || t.status === 'ongoing').length,
-      completed: myPublished.filter((t: any) => t.status === 'completed' || t.status === 'pending_confirm').length
+      completed: myPublished.filter((t: any) => t.status === 'completed').length
     }
 
     const accepted = {
       all: myAccepted.length,
       pending: myAccepted.filter((t: any) => t.status === 'pending' || t.status === 'open').length,
       in_progress: myAccepted.filter((t: any) => t.status === 'in_progress' || t.status === 'ongoing').length,
-      completed: myAccepted.filter((t: any) => t.status === 'completed' || t.status === 'pending_confirm').length
+      completed: myAccepted.filter((t: any) => t.status === 'completed').length
     }
 
     taskStats.value = { published, accepted }

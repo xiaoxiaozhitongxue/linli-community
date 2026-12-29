@@ -5,9 +5,14 @@
 // ============================================================================
 import { getDb } from '../../lib/db.js'
 import { createResponse, createErrorResponse } from '../../lib/response.js'
+import { requireAdmin } from '../../lib/auth.js'
 
 export async function onRequestGet(context) {
   try {
+    const authError = await requireAdmin(context)
+    if (authError) {
+      return authError
+    }
     const db = getDb(context)
 
     // 获取所有用户

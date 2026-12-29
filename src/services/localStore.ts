@@ -40,6 +40,22 @@ export const localStore = {
     }
   },
 
+  /** 清理某个用户维度下的本地缓存（登出时避免跨账号串数据） */
+  clearScope(scope?: string): void {
+    if (!scope) return
+    try {
+      const suffix = `_${scope}`
+      const keys: string[] = []
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i)
+        if (key && key.startsWith(PREFIX) && key.endsWith(suffix)) keys.push(key)
+      }
+      keys.forEach(key => localStorage.removeItem(key))
+    } catch {
+      /* 忽略 */
+    }
+  },
+
   /** 读取 JSON 对象，并与默认值浅合并 */
   getObject<T extends Record<string, any>>(key: string, defaultVal: T, scope?: string): T {
     try {

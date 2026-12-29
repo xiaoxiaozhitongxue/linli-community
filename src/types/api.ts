@@ -50,9 +50,9 @@ export interface OnlineUsersResponse {
 }
 
 export interface TaskStats {
-  published: number
-  accepted: number
   total: number
+  published: { all: number; pending: number; in_progress: number; completed: number }
+  accepted: { all: number; pending: number; in_progress: number; completed: number }
 }
 
 // ========================================================================

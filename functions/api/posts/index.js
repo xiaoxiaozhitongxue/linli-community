@@ -45,25 +45,27 @@ export async function onRequestGet(context) {
   try {
     const db = getDb(context)
     const params = getQueryParams(context.request)
-    const page = parseInt(params.page || '1')
-    const limit = parseInt(params.limit || '10')
+    const rawPage = parseInt(params.page || '1', 10)
+    const rawLimit = parseInt(params.limit || '10', 10)
+    const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1
+    const limit = Number.isInteger(rawLimit) ? Math.min(Math.max(rawLimit, 1), 50) : 10
     const sort = params.sort || 'created_at'
-    const order = params.order || 'desc'
-    const visibility = params.visibility || 'public'
+    const order = params.order === 'asc' ? 'ASC' : 'DESC'
 
     const offset = (page - 1) * limit
 
     let orderByClause = 'p.created_at DESC'
     if (sort === 'like_count') {
-      orderByClause = `p.like_count ${order.toUpperCase()}, p.created_at DESC`
+      orderByClause = `p.like_count ${order}, p.created_at DESC`
     } else if (sort === 'comment_count') {
-      orderByClause = `p.comment_count ${order.toUpperCase()}, p.created_at DESC`
+      orderByClause = `p.comment_count ${order}, p.created_at DESC`
     } else if (sort === 'created_at') {
-      orderByClause = `p.created_at ${order.toUpperCase()}`
+      orderByClause = `p.created_at ${order}`
     }
 
-    let whereClause = 'p.visibility = ?'
-    const whereParams = [visibility]
+    // 公开列表始终只返回公开动态；私密动态仅通过详情接口对作者可见。
+    const whereClause = "p.visibility IN ('public', 'community')"
+    const whereParams = []
 
     const posts = await db.query(
       `SELECT p.* FROM posts p WHERE ${whereClause} ORDER BY ${orderByClause} LIMIT ? OFFSET ?`,
@@ -112,6 +114,10 @@ export async function onRequestPost(context) {
     }
 
     const { content, images, location, visibility } = body
+    const finalVisibility = visibility || 'public'
+    if (!['public', 'community', 'private'].includes(finalVisibility)) {
+      return createErrorResponse(400, '无效的可见范围')
+    }
 
     const postId = generateId()
     const timestamp = now()
@@ -122,7 +128,7 @@ export async function onRequestPost(context) {
       content,
       images: images ? JSON.stringify(images) : null,
       location: location || null,
-      visibility: visibility || 'public',
+      visibility: finalVisibility,
       created_at: timestamp,
       updated_at: timestamp
     })

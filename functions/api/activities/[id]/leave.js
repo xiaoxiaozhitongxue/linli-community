@@ -32,15 +32,8 @@ export async function onRequestDelete(context) {
       return createErrorResponse(400, '未报名该活动')
     }
 
-    await db.run(`
-      DELETE FROM activity_participants WHERE id = ?
-    `, [participant.id])
-
-    await db.run(`
-      UPDATE activities 
-      SET current_participants = MAX(0, current_participants - 1), updated_at = ?
-      WHERE id = ?
-    `, [now(), id])
+    // 仅删除报名记录；current_participants 由数据库触发器维护，避免双重扣减。
+    await db.run('DELETE FROM activity_participants WHERE id = ?', [participant.id])
 
     return createResponse(null, '取消报名成功')
   } catch (error) {

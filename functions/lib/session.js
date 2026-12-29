@@ -1,17 +1,25 @@
 import { generateId, now } from './utils.js'
 
-const JWT_SECRET_DEFAULT = 'linli-community-secret-key-2024'
 const TOKEN_EXPIRE = 7 * 24 * 60 * 60
+
+// 未配置 JWT_SECRET 时生成进程级随机密钥，避免硬编码密钥可被任意伪造 Token。
+// 生产环境请在 Cloudflare Pages 环境变量中配置 JWT_SECRET。
+const RUNTIME_SECRET = Array.from(crypto.getRandomValues(new Uint8Array(32)))
+  .map(b => b.toString(16).padStart(2, '0'))
+  .join('')
 
 function getJwtSecret(context) {
   if (context && context.env && context.env.JWT_SECRET) {
     return context.env.JWT_SECRET
   }
-  return JWT_SECRET_DEFAULT
+  return RUNTIME_SECRET
 }
 
 function base64UrlEncode(str) {
-  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
+  const bytes = new TextEncoder().encode(str)
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }
 
 function base64UrlDecode(str) {
@@ -19,7 +27,9 @@ function base64UrlDecode(str) {
   while (str.length % 4) {
     str += '='
   }
-  return atob(str)
+  const binary = atob(str)
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0))
+  return new TextDecoder().decode(bytes)
 }
 
 async function hmacSha256(data, secret) {
@@ -59,6 +69,10 @@ export async function verifyToken(token, context) {
     }
 
     const [headerB64, payloadB64, signature] = parts
+    const header = JSON.parse(base64UrlDecode(headerB64))
+    if (!header || header.alg !== 'HS256') {
+      return null
+    }
     const expectedSignature = await hmacSha256(`${headerB64}.${payloadB64}`, getJwtSecret(context))
 
     if (signature !== expectedSignature) {

@@ -70,22 +70,19 @@ export async function onRequestPost(context) {
       return createErrorResponse(400, '不能接自己发布的任务')
     }
 
-    // 任务状态必须是 pending 才能接单
-    if (task.status !== 'pending') {
-      return createErrorResponse(400, '任务状态不允许接单，当前状态：' + task.status)
-    }
-
-    // 检查是否已有帮助者
-    if (task.helper_id) {
-      return createErrorResponse(400, '该任务已被其他用户接单')
-    }
-
-    // 更新任务状态
-    await db.run(`
-      UPDATE tasks 
+    // 原子条件更新：防止并发重复接单
+    const result = await db.run(`
+      UPDATE tasks
       SET helper_id = ?, status = 'in_progress', updated_at = ?
-      WHERE id = ?
-    `, [user.id, now(), id])
+      WHERE id = ? AND status = 'pending' AND helper_id IS NULL AND user_id != ?
+    `, [user.id, now(), id, user.id])
+
+    if (!result?.meta?.changes) {
+      const latest = await db.get('SELECT status, helper_id FROM tasks WHERE id = ?', [id])
+      return createErrorResponse(400,
+        latest?.helper_id ? '该任务已被其他用户接单' : '任务状态不允许接单，当前状态：' + (latest?.status || 'unknown')
+      )
+    }
 
     const updatedTask = await getTaskById(db, id)
     return createResponse(formatTask(updatedTask), '接单成功')

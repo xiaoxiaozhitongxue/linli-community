@@ -81,7 +81,9 @@
         placeholder="说点什么吧…"
         @keyup.enter="submitComment"
       />
-      <span class="send-btn" @click="submitComment">发送</span>
+      <span class="send-btn" :class="{ disabled: submitting || !commentText.trim() }" @click="submitComment">
+        {{ submitting ? '发送中…' : '发送' }}
+      </span>
     </div>
   </div>
 </template>
@@ -124,6 +126,7 @@ const post = ref<Post | null>(null)
 const comments = ref<Comment[]>([])
 const commentText = ref('')
 const loading = ref(true)
+const submitting = ref(false)
 const editing = ref(false)
 const editContent = ref('')
 
@@ -150,7 +153,10 @@ const previewImage = (images: string[], index: number) => {
 
 const loadPost = async () => {
   const id = route.query.id as string
-  if (!id) return
+  if (!id) {
+    loading.value = false
+    return
+  }
   try {
     post.value = await postService.getPost(id)
     const res = await postService.getComments(id, { page: 1, limit: 50 })
@@ -199,9 +205,10 @@ const confirmDelete = async () => {
 
 const submitComment = async () => {
   const text = commentText.value.trim()
-  if (!text) return
+  if (!text || submitting.value) return
   if (!isLoggedIn.value) return toastError('请先登录后再评论')
   const id = route.query.id as string
+  submitting.value = true
   try {
     const created = await postService.createComment(id, { content: text })
     comments.value.unshift(created as any)
@@ -210,6 +217,8 @@ const submitComment = async () => {
     toastSuccess('评论成功')
   } catch (err) {
     toastError('评论失败，请重试')
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -243,6 +252,7 @@ onMounted(loadPost)
 .comment-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 8px; padding: 10px var(--spacing-lg); background: var(--color-bg-secondary); border-top: 1px solid var(--color-border-light); }
 .comment-input { flex: 1; border: 1px solid var(--color-border-light); border-radius: 20px; padding: 8px 14px; font-size: 14px; outline: none; background: var(--color-bg-primary); color: var(--color-text-primary); }
 .send-btn { color: #fff; background: var(--color-primary); border-radius: 20px; padding: 0 18px; display: flex; align-items: center; font-size: 14px; cursor: pointer; }
+.send-btn.disabled { opacity: 0.5; cursor: not-allowed; }
 .post-actions { display: flex; gap: 12px; padding: var(--spacing-sm) 0; margin-bottom: var(--spacing-sm); }
 .action-btn { font-size: 13px; padding: 4px 12px; border-radius: 12px; cursor: pointer; }
 .edit-btn { background: var(--color-primary-soft, rgba(255,107,53,0.1)); color: var(--color-primary, #FF6B35); }

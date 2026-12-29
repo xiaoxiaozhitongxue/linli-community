@@ -1,5 +1,6 @@
 import { useRouter } from 'vue-router'
 import { setLoginRedirect, getAndClearLoginRedirect } from './auth'
+import { useAuth } from '../store'
 
 let routerInstance: any = null
 
@@ -298,29 +299,13 @@ const PUBLIC_PAGES = [
 ]
 
 function setupRouteGuard(router: any) {
-  // 获取 auth store（延迟加载避免循环依赖）
-  let getAuthState: (() => { isLoggedIn: boolean }) | null = null
-  
-  const loadAuthHook = async () => {
-    if (!getAuthState) {
-      try {
-        const { useAuth } = await import('../store')
-        getAuthState = () => {
-          const auth = useAuth()
-          return {
-            isLoggedIn: auth.isLoggedIn?.value || false
-          }
-        }
-      } catch (e) {
-        console.warn('无法加载 auth store，登录状态检查将被跳过')
-        getAuthState = () => ({ isLoggedIn: true })
-      }
-    }
-    return getAuthState()
+  const getAuthState = () => {
+    const auth = useAuth()
+    return { isLoggedIn: auth.isLoggedIn.value }
   }
   
   router.beforeEach(async (to: any, from: any, next: any) => {
-    const { isLoggedIn } = await loadAuthHook()
+    const { isLoggedIn } = getAuthState()
     const toPath = to.path
     const fromPath = from.path
     

@@ -10,9 +10,10 @@
     <div class="login-section" v-if="!isAuthenticated">
       <div class="login-card">
         <div class="login-title">管理员登录</div>
-        <div class="login-hint">请输入管理员手机号验证身份</div>
+        <div class="login-hint">请使用已认证管理员账号登录</div>
         <input v-model="phoneInput" class="login-input" placeholder="管理员手机号" type="tel" />
-        <div class="login-btn" @click="verifyAdmin">验证身份</div>
+        <input v-model="passwordInput" class="login-input" placeholder="登录密码" type="password" />
+        <div class="login-btn" @click="verifyAdmin">登录并验证</div>
         <div class="login-error" v-if="loginError">{{ loginError }}</div>
       </div>
     </div>
@@ -119,8 +120,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { request } from '../../utils/request'
 import { navigateBack } from '../../utils/router'
+import { onLoginSuccess } from '../../store/index'
 
 const phoneInput = ref('')
+const passwordInput = ref('')
 const isAuthenticated = ref(false)
 const loginError = ref('')
 const activeSection = ref<'users' | 'posts'>('users')
@@ -173,24 +176,38 @@ function formatTime(ts: number): string {
 
 async function verifyAdmin() {
   const phone = phoneInput.value.trim()
-  if (!phone) {
-    loginError.value = '请输入手机号'
+  const password = passwordInput.value
+  if (!phone || !password) {
+    loginError.value = '请输入管理员手机号和密码'
     return
   }
   loginError.value = ''
   try {
+    const loginRes = await request({
+      url: '/api/auth/login',
+      method: 'POST',
+      data: { phone, password },
+      showError: false,
+      showLoading: false
+    })
+    if (!loginRes.success || !loginRes.data?.token) {
+      loginError.value = loginRes.message || '登录失败'
+      return
+    }
+    onLoginSuccess(loginRes.data.user, loginRes.data.token)
     const res = await request({
       url: '/api/admin/verify',
       method: 'POST',
-      data: { phone },
       showError: false,
       showLoading: false
     })
     if (res.success) {
       isAuthenticated.value = true
+      localStorage.setItem('admin_token', '1')
       await loadData()
     } else {
       loginError.value = res.message || '验证失败，无管理员权限'
+      localStorage.removeItem('admin_token')
     }
   } catch (e: any) {
     loginError.value = e?.message || '验证失败'
@@ -226,8 +243,15 @@ onMounted(() => {
   // 尝试自动恢复登录态（通过本地存储的 admin_token）
   const savedToken = localStorage.getItem('admin_token')
   if (savedToken) {
-    isAuthenticated.value = true
-    loadData()
+    request({ url: '/api/admin/verify', method: 'POST', showError: false, showLoading: false })
+      .then(() => {
+        isAuthenticated.value = true
+        loadData()
+      })
+      .catch(() => {
+        localStorage.removeItem('admin_token')
+        isAuthenticated.value = false
+      })
   }
 })
 </script>

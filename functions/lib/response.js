@@ -29,7 +29,9 @@ export function createErrorResponse(code, message, details = null) {
     timestamp: Date.now()
   }
 
-  if (details) {
+  // 只透出结构化的业务校验信息（如 { missing: [...] }）；
+  // 绝不把 error.message 等字符串细节回传客户端，避免泄露数据库/路径信息。
+  if (details && typeof details === 'object') {
     response.error.details = details
   }
 

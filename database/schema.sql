@@ -204,14 +204,18 @@ CREATE TRIGGER IF NOT EXISTS increment_activity_participants
 AFTER INSERT ON activity_participants
 WHEN NEW.status = 'registered'
 BEGIN
-  UPDATE activities SET current_participants = current_participants + 1 WHERE id = NEW.activity_id;
+  UPDATE activities
+  SET current_participants = current_participants + 1, updated_at = CAST(strftime('%s', 'now') AS INTEGER)
+  WHERE id = NEW.activity_id;
 END;
 
 CREATE TRIGGER IF NOT EXISTS decrement_activity_participants
 AFTER DELETE ON activity_participants
 WHEN OLD.status = 'registered'
 BEGIN
-  UPDATE activities SET current_participants = current_participants - 1 WHERE id = OLD.activity_id;
+  UPDATE activities
+  SET current_participants = MAX(0, current_participants - 1), updated_at = CAST(strftime('%s', 'now') AS INTEGER)
+  WHERE id = OLD.activity_id;
 END;
 
 -- 健康打卡记录表 (health_records)
@@ -302,12 +306,12 @@ END;
 
 -- UPDATE 触发器
 CREATE TRIGGER IF NOT EXISTS posts_fts_update AFTER UPDATE ON posts
-WHEN NEW.visibility = 'public'
 BEGIN
   INSERT INTO posts_fts(posts_fts, rowid, content, location)
   VALUES ('delete', OLD.rowid, OLD.content, OLD.location);
   INSERT INTO posts_fts(rowid, content, location)
-  VALUES (NEW.rowid, NEW.content, NEW.location);
+  SELECT NEW.rowid, NEW.content, NEW.location
+  WHERE NEW.visibility IN ('public', 'community');
 END;
 
 -- DELETE 触发器

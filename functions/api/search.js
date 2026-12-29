@@ -145,7 +145,12 @@ export async function onRequestGet(context) {
       // 先确保 FTS 表存在
       await ensureFtsTables(db)
 
-      // 使用 FTS5 搜索（BM25 排序）
+      // 使用 FTS5 搜索（BM25 排序）；转义原始输入避免 FTS 语法报错，并强制仅公开帖子
+      const ftsQuery = q.replace(/"/g, '""')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(token => `"${token}"`)
+        .join(' ')
       const ftsResult = await db.query(
         `SELECT p.id, p.content, p.location, p.created_at, p.like_count, p.comment_count,
                 u.nickname AS author, u.avatar AS author_avatar
@@ -153,9 +158,10 @@ export async function onRequestGet(context) {
          JOIN posts p ON p.rowid = f.rowid
          LEFT JOIN users u ON u.id = p.user_id
          WHERE posts_fts MATCH ?
-         ORDER BY rank
-         LIMIT ?`,
-        [q, limit]
+           AND p.visibility IN ('public', 'community')
+          ORDER BY rank
+          LIMIT ?`,
+        [ftsQuery, limit]
       )
       if (ftsResult && ftsResult.length > 0) {
         posts = ftsResult.map(normalizePost)
@@ -173,7 +179,7 @@ export async function onRequestGet(context) {
                 u.nickname AS author, u.avatar AS author_avatar
          FROM posts p
          LEFT JOIN users u ON u.id = p.user_id
-         WHERE p.visibility = 'public' AND p.content LIKE ?
+          WHERE p.visibility IN ('public', 'community') AND p.content LIKE ?
          ORDER BY p.created_at DESC
          LIMIT ?`,
         [like, limit]
@@ -203,20 +209,6 @@ export async function onRequestGet(context) {
        LIMIT ?`,
       [like, like, limit]
     )).map(normalizeActivity)
-
-    // 如果 FTS 返回为空但 LIKE 有结果，用 LIKE 结果补充（确保不漏）
-    if (ftsUsed && posts.length === 0) {
-      posts = (await db.query(
-        `SELECT p.id, p.content, p.location, p.created_at, p.like_count, p.comment_count,
-                u.nickname AS author, u.avatar AS author_avatar
-         FROM posts p
-         LEFT JOIN users u ON u.id = p.user_id
-         WHERE p.visibility = 'public' AND p.content LIKE ?
-         ORDER BY p.created_at DESC
-         LIMIT ?`,
-        [like, limit]
-      )).map(normalizePost)
-    }
 
     const total = posts.length + tasks.length + activities.length
 

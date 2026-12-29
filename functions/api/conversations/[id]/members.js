@@ -33,12 +33,8 @@ export async function onRequestPost(context) {
       return createErrorResponse(400, '仅群聊支持添加成员')
     }
 
-    // 验证当前用户是成员
-    const membership = await db.get(
-      'SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?',
-      [id, user.id]
-    )
-    if (!membership) {
+    // 仅群主可拉人入群，防止任意成员扩大可读取消息的成员范围
+    if (conv.created_by !== user.id) {
       return createErrorResponse(403, '无权管理此群聊')
     }
 

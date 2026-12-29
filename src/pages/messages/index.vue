@@ -196,6 +196,7 @@ import { useAuth } from '../../store'
 import { toastInfo, toastSuccess, toastError } from '../../utils/toast'
 import { localStore } from '../../services/localStore'
 import { messageService } from '../../services/messageService'
+import { taskService } from '../../services/taskService'
 import type { Conversation } from '../../services/messageService'
 import SkeletonLoader from '../../components/SkeletonLoader.vue'
 import EmptyState from '../../components/EmptyState.vue'
@@ -251,8 +252,15 @@ const groupUnread = computed(() => groupChats.value.reduce((sum, m) => sum + m.u
 
 const formatTime = (timeStr: string | number) => {
   if (!timeStr) return ''
-  const ts = typeof timeStr === 'number' ? timeStr : Number(timeStr)
-  const time = new Date(ts > 1e12 ? ts : ts * 1000)
+  let ms: number
+  if (typeof timeStr === 'number' || /^\d{10,13}$/.test(String(timeStr))) {
+    const ts = Number(timeStr)
+    ms = ts > 1e12 ? ts : ts * 1000
+  } else {
+    ms = new Date(timeStr).getTime()
+  }
+  if (!Number.isFinite(ms)) return ''
+  const time = new Date(ms)
   const now = new Date()
   const diff = now.getTime() - time.getTime()
   const minutes = Math.floor(diff / 60000)
@@ -264,6 +272,56 @@ const formatTime = (timeStr: string | number) => {
   if (hours < 24) return `${hours}小时前`
   if (days < 7) return `${days}天前`
   return time.toLocaleDateString()
+}
+
+// 从真实任务数据生成任务通知（保留本地已读状态）
+const loadTaskNotifications = async () => {
+  const phone = getCurrentPhone() || undefined
+  const saved = localStore.getArray<TaskNotification>('task_notifications', [], phone)
+  const readIds = new Set(saved.filter(n => !n.unread).map(n => n.id))
+  try {
+    const result = await taskService.getMyTasks()
+    const notifications: TaskNotification[] = []
+    for (const t of result.published || []) {
+      if (t.status === 'in_progress' && t.helper_id) {
+        notifications.push({
+          id: `accepted_${t.id}`,
+          title: '任务已被接单',
+          content: `「${t.title}」已被邻居接单，等待对方完成`,
+          time: String(t.updated_at || t.created_at || ''),
+          unread: !readIds.has(`accepted_${t.id}`),
+          type: 'task_accepted',
+          taskId: t.id
+        })
+      } else if (t.status === 'completed') {
+        notifications.push({
+          id: `completed_${t.id}`,
+          title: '任务已完成',
+          content: `「${t.title}」已完成，感谢邻里互助`,
+          time: String(t.updated_at || t.created_at || ''),
+          unread: !readIds.has(`completed_${t.id}`),
+          type: 'task_completed',
+          taskId: t.id
+        })
+      }
+    }
+    for (const t of result.accepted || []) {
+      if (t.status === 'completed') {
+        notifications.push({
+          id: `confirmed_${t.id}`,
+          title: '互助已确认',
+          content: `你参与的「${t.title}」已完成，信用积分 +5`,
+          time: String(t.updated_at || t.created_at || ''),
+          unread: !readIds.has(`confirmed_${t.id}`),
+          type: 'task_confirmed',
+          taskId: t.id
+        })
+      }
+    }
+    taskNotifications.value = notifications.sort((a, b) => Number(b.time) - Number(a.time))
+  } catch {
+    taskNotifications.value = saved
+  }
 }
 
 const switchTab = (tab: 'tasks' | 'private' | 'group') => {
@@ -304,7 +362,7 @@ const loadMessages = async () => {
   }
 
   const phone = getCurrentPhone() || undefined
-  taskNotifications.value = localStore.getArray<TaskNotification>('task_notifications', [], phone)
+  await loadTaskNotifications()
 
   // 从后端加载会话列表
   try {

@@ -23,7 +23,7 @@
       <div v-if="step === 1" class="form-card">
         <div class="card-header">
           <h2 class="card-title">验证身份</h2>
-          <p class="card-desc">请输入您注册时使用的手机号</p>
+          <p class="card-desc">请输入当前已登录账号的手机号（短信验证码服务暂未接入，需凭原密码修改）</p>
         </div>
 
         <div class="input-group" :class="{ error: phoneError }">
@@ -57,6 +57,27 @@
         <div class="card-header">
           <h2 class="card-title">重置密码</h2>
           <p class="card-desc">请设置您的新密码</p>
+        </div>
+
+        <!-- 新密码 -->
+        <div class="input-group" :class="{ error: oldPasswordError }">
+          <label class="input-label">原密码</label>
+          <div class="input-wrapper" :class="{ focused: oldPasswordFocused }">
+            <input
+              v-model="oldPassword"
+              :type="showOldPassword ? 'text' : 'password'"
+              placeholder="请输入当前账号的原密码"
+              maxlength="20"
+              @focus="oldPasswordFocused = true"
+              @blur="oldPasswordFocused = false"
+              @input="oldPasswordError = ''"
+              class="input-field"
+            />
+            <span class="toggle-btn" @click="showOldPassword = !showOldPassword">
+              <AppIcon :name="showOldPassword ? 'eye' : 'eye-off'" class="toggle-icon" />
+            </span>
+          </div>
+          <span v-if="oldPasswordError" class="error-text">{{ oldPasswordError }}</span>
         </div>
 
         <!-- 新密码 -->
@@ -124,6 +145,7 @@ import { navigateTo } from '../../utils/router'
 import { post } from '../../utils/request'
 import NavBar from '../../components/NavBar.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import { getCurrentUser } from '../../store/index'
 
 // 步骤
 const step = ref(1)
@@ -134,6 +156,10 @@ const phoneFocused = ref(false)
 const phoneError = ref('')
 
 // 步骤2 数据
+const oldPassword = ref('')
+const showOldPassword = ref(false)
+const oldPasswordFocused = ref(false)
+const oldPasswordError = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
 const showNewPassword = ref(false)
@@ -148,7 +174,7 @@ const isLoadingStep2 = ref(false)
 const phoneValid = computed(() => phone.value.length === 11 && /^1[3-9]\d{9}$/.test(phone.value))
 const newPasswordValid = computed(() => newPassword.value.length >= 6)
 const confirmPasswordValid = computed(() => confirmPassword.value === newPassword.value && confirmPassword.value.length > 0)
-const canReset = computed(() => newPasswordValid.value && confirmPasswordValid.value && !isLoadingStep2.value)
+const canReset = computed(() => oldPassword.value.length > 0 && newPasswordValid.value && confirmPasswordValid.value && !isLoadingStep2.value)
 
 // 手机号输入
 const onPhoneInput = () => {
@@ -156,7 +182,7 @@ const onPhoneInput = () => {
   if (phoneError.value) phoneError.value = ''
 }
 
-// 步骤1：验证手机号（仅前端校验格式，无需调用后端）
+// 步骤1：验证手机号属于当前登录账号
 const handleVerifyPhone = () => {
   phoneError.value = ''
 
@@ -169,15 +195,26 @@ const handleVerifyPhone = () => {
     return
   }
 
+  const currentUser = getCurrentUser()
+  if (!currentUser || currentUser.phone !== phone.value) {
+    phoneError.value = '请先登录该账号，再凭原密码修改密码（短信验证码重置暂未开放）'
+    return
+  }
+
   // 验证通过，进入步骤2
   step.value = 2
 }
 
 // 步骤2：重置密码
 const handleResetPassword = async () => {
+  oldPasswordError.value = ''
   newPasswordError.value = ''
   confirmPasswordError.value = ''
 
+  if (!oldPassword.value) {
+    oldPasswordError.value = '请输入原密码'
+    return
+  }
   if (!newPassword.value) {
     newPasswordError.value = '请输入新密码'
     return
@@ -200,6 +237,7 @@ const handleResetPassword = async () => {
 
     await post('/api/auth/reset-password', {
       phone: phone.value,
+      oldPassword: oldPassword.value,
       newPassword: newPassword.value
     }, { showError: true })
 

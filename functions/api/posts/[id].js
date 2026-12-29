@@ -46,9 +46,12 @@ export async function onRequestGet(context) {
     if (!post) {
       return createErrorResponse(404, '动态不存在')
     }
+    if (post.visibility === 'private' && post.user_id !== userId) {
+      return createErrorResponse(404, '动态不存在')
+    }
 
     // 增加阅读数
-    await db.execute(
+    await db.run(
       'UPDATE posts SET view_count = COALESCE(view_count, 0) + 1 WHERE id = ?',
       [params.id]
     )
@@ -91,6 +94,9 @@ export async function onRequestPut(context) {
     if (images !== undefined) updateData.images = images ? JSON.stringify(images) : null
     if (location !== undefined) updateData.location = location
     if (visibility !== undefined) updateData.visibility = visibility
+    if (visibility !== undefined && !['public', 'community', 'private'].includes(visibility)) {
+      return createErrorResponse(400, '无效的可见范围')
+    }
 
     await db.update('posts', updateData, 'id = ?', [params.id])
 

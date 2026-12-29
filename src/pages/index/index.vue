@@ -56,7 +56,6 @@
               </div>
               <div class="quick-card-foot">
                 <span class="quick-hint">{{ action.id === 'health' ? healthBadge : action.hint }}</span>
-                <span class="quick-badge" v-if="action.id === 'help' && helpBadge">{{ helpBadge }}</span>
               </div>
             </div>
           </div>
@@ -696,14 +695,15 @@ function goToActivities() {
 }
 
 function sharePost(post: Post) {
+  const postUrl = `${window.location.origin}/pages/post/detail?id=${encodeURIComponent(post.id)}`
   if (navigator.share) {
     navigator.share({
       title: '邻里社区',
       text: post.content,
-      url: window.location.href
+      url: postUrl
     }).catch(() => {})
   } else {
-    navigator.clipboard.writeText(window.location.href).then(() => {
+    navigator.clipboard.writeText(postUrl).then(() => {
       toastSuccess('链接已复制到剪贴板')
     }).catch(() => {})
   }
@@ -732,11 +732,9 @@ function onImagePreviewTouchMove(e: TouchEvent) {
 function onImagePreviewTouchEnd() {
   const diff = imagePreviewTouchStartX - imagePreviewTouchMoveX
   if (Math.abs(diff) > 50) {
-    if (currentPreviewIndex.value < previewImages.value.length - 1) {
+    if (diff > 0 && currentPreviewIndex.value < previewImages.value.length - 1) {
       currentPreviewIndex.value++
-    }
-  } else {
-    if (currentPreviewIndex.value > 0) {
+    } else if (diff < 0 && currentPreviewIndex.value > 0) {
       currentPreviewIndex.value--
     }
   }
@@ -890,6 +888,12 @@ onUnmounted(() => {
   justify-content: center;
   padding: 12px 0;
   animation: pullDown 0.3s ease-out;
+}
+
+@media (min-width: 768px) {
+  .refresh-indicator {
+    left: var(--nav-sidebar-width, 220px);
+  }
 }
 
 @keyframes pullDown {

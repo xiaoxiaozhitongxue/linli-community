@@ -108,7 +108,7 @@ export async function onRequestPut(context) {
     }
 
     if (category !== undefined) {
-      const validCategories = ['shopping', 'delivery', 'help', 'companionship', 'other']
+      const validCategories = ['shopping', 'delivery', 'help', 'companionship', 'pet', 'child', 'other']
       if (!validCategories.includes(category)) {
         return createErrorResponse(400, '无效的任务类型')
       }

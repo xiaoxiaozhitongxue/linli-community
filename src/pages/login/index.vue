@@ -99,6 +99,7 @@
               <button 
                 class="submit-btn"
                 :class="{ loading: loginForm.isLoading, disabled: !canLogin }"
+                :disabled="!canLogin || loginForm.isLoading"
                 @click="handleLogin"
               >
                 <span v-if="!loginForm.isLoading">登录</span>
@@ -161,7 +162,7 @@
                     class="toggle-password" 
                     @click="registerForm.showPassword = !registerForm.showPassword"
                   >
-                  <AppIcon :name="registerForm.showPassword ? 'close' : 'close'" class="toggle-password" />
+                  <AppIcon :name="registerForm.showPassword ? 'eye' : 'eye-off'" class="toggle-password" />
                   </span>
                 </div>
                 <span v-if="registerForm.passwordError" class="error-hint">{{ registerForm.passwordError }}</span>
@@ -223,9 +224,9 @@
                   <span class="checkmark"></span>
                   <span class="agreement-text">
                     我已阅读并同意
-                    <span class="link-text">《用户协议》</span>
+                    <span class="link-text" @click.stop="showAgreement = 'terms'">《用户协议》</span>
                     和
-                    <span class="link-text">《隐私政策》</span>
+                    <span class="link-text" @click.stop="showAgreement = 'privacy'">《隐私政策》</span>
                   </span>
                 </label>
                 <span v-if="registerForm.agreementError" class="error-hint agreement-error">{{ registerForm.agreementError }}</span>
@@ -235,6 +236,7 @@
               <button 
                 class="submit-btn"
                 :class="{ loading: registerForm.isLoading, disabled: !canRegister }"
+                :disabled="!canRegister || registerForm.isLoading"
                 @click="handleRegister"
               >
                 <span v-if="!registerForm.isLoading">注册</span>
@@ -264,6 +266,15 @@
           {{ globalError }}
         </div>
       </Transition>
+
+      <!-- 协议弹窗 -->
+      <div v-if="showAgreement" class="agreement-overlay" @click="showAgreement = null">
+        <div class="agreement-modal" @click.stop>
+          <div class="agreement-modal-title">{{ showAgreement === 'privacy' ? '隐私政策' : '用户协议' }}</div>
+          <p class="agreement-modal-body">{{ agreementContent }}</p>
+          <button class="agreement-modal-btn" @click="showAgreement = null">我知道了</button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -288,6 +299,11 @@ const communities = COMMUNITY_NAMES
 
 // 当前标签
 const currentTab = ref<'login' | 'register'>('login')
+const showAgreement = ref<'terms' | 'privacy' | null>(null)
+const agreementContent = computed(() => showAgreement.value === 'privacy'
+  ? '我们仅收集注册所需的手机号、昵称和社区信息，用于提供邻里社区服务；密码经加盐哈希保存，不会以明文存储或对外展示。你可以随时在设置中管理个人资料与注销账号。'
+  : '欢迎使用邻里社区。用户应遵守法律法规与公序良俗，不得发布虚假、侵权或骚扰他人的内容；平台有权对违规内容进行删除或限制发布。使用本服务即表示你理解并同意上述条款。'
+)
 
 // 全局错误
 const globalError = ref('')
@@ -883,6 +899,21 @@ const handleRegister = async () => {
 
 .link-text:hover {
   color: var(--color-primary-dark);
+}
+
+.agreement-overlay {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 24px;
+}
+.agreement-modal {
+  width: 100%; max-width: 360px; background: var(--color-bg-primary);
+  border-radius: 16px; padding: 20px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+.agreement-modal-title { font-size: 16px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 10px; }
+.agreement-modal-body { font-size: 13px; line-height: 1.7; color: var(--color-text-secondary); margin: 0 0 16px; }
+.agreement-modal-btn {
+  width: 100%; height: 40px; border: none; border-radius: 10px;
+  background: var(--color-primary); color: #fff; font-size: 14px; cursor: pointer;
 }
 
 /* 提交按钮 */
