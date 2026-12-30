@@ -19,7 +19,10 @@ export function useLocation() {
     const result = locationResult.value
     if (result && (result.city || result.district)) {
       if (result.city && result.district) {
-        return `${result.city.replace(/市$/, '')} · ${result.district}`
+        const city = result.city.replace(/市$/, '')
+        // 部分城市的 locality 与 city 同名（如境外「圣何塞」），只显示一次。
+        if (result.district.replace(/市$/, '') === city) return city
+        return `${city} · ${result.district}`
       }
       return result.city || result.district || ''
     }
