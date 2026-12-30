@@ -1,5 +1,29 @@
 <template>
-  <div class="page">
+  <div
+    ref="pageEl"
+    class="page"
+    @touchstart="onPullTouchStart"
+    @touchend="onPullTouchEnd"
+    @touchcancel="onPullTouchCancel"
+  >
+    <Transition name="pull-refresh">
+      <div
+        v-if="pullPhase !== 'idle'"
+        class="pull-refresh-indicator"
+        :class="`is-${pullPhase}`"
+        :style="{ transform: `translate3d(-50%, ${pullIndicatorOffset}px, 0)` }"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="pull-refresh-icon">
+          <AppIcon v-if="pullPhase === 'success'" name="check" :size="15" />
+          <span v-else-if="pullPhase === 'refreshing'" class="pull-refresh-spinner" aria-hidden="true"></span>
+          <AppIcon v-else name="chevron-down" :size="15" />
+        </span>
+        <span class="pull-refresh-text">{{ pullRefreshLabel }}</span>
+      </div>
+    </Transition>
+
     <header class="home-header">
       <NavBar :showBack="false">
         <div class="status-content">
@@ -25,10 +49,10 @@
                 <span class="search-action">搜索</span>
               </div>
 
-              <button type="button" class="location-pill" :class="{ 'is-locating': locating }" title="重新定位当前位置" @click="retryLocation">
+              <button type="button" class="location-pill" :class="{ 'is-locating': locating }" :title="locating ? '正在获取位置' : locationResult?.provider === 'network' ? '基于网络的所在城市，点击可重试精确定位' : '重新定位当前位置'" @click="retryLocation">
                 <span class="location-icon"><AppIcon :name="locating ? 'activity' : 'map-pin'" :size="18" /></span>
                 <span class="location-copy">
-                  <small>{{ locating ? '正在获取位置' : '当前位置' }}</small>
+                  <small>{{ locating ? '正在获取位置' : locationResult?.provider === 'network' ? '所在城市' : '当前位置' }}</small>
                   <strong class="location-text">{{ locating ? '定位中…' : cityDistrict }}</strong>
                 </span>
                 <AppIcon class="location-arrow" :name="locating ? 'activity' : 'target'" :size="14" />
@@ -39,15 +63,7 @@
       </NavBar>
     </header>
 
-    <div v-if="refreshing || refreshDone" class="refresh-indicator" role="status" aria-live="polite">
-      <div class="refresh-content" :class="{ 'is-success': refreshDone }">
-        <div v-if="!refreshDone" class="loading-spinner spinning" aria-hidden="true"></div>
-        <AppIcon v-else class="refresh-check" name="check" :size="16" />
-        <span>{{ refreshDone ? '首页已更新' : '正在刷新首页…' }}</span>
-      </div>
-    </div>
-
-    <main class="content">
+    <main class="content" :style="contentPullStyle">
       <div class="page-wrapper">
         <section class="home-overview" aria-label="社区精选">
           <div class="banner-section">
@@ -320,10 +336,18 @@ import { useAuth } from '../../store'
 import { toastSuccess, toastError, toastInfo } from '../../utils/toast'
 import { navigateTo, switchTab } from '../../utils/router'
 import { showLoginGuide, setLoginRedirect } from '../../utils/auth'
-import { onHomeRefresh } from '../../utils/homeRefresh'
 import { usePosts } from '../../composables/usePosts'
 import { useLocation } from '../../composables/useLocation'
 import { getLocation } from '../../utils/location'
+import {
+  canStartPull,
+  dampenPullDistance,
+  getPullIndicatorOffset,
+  isPullReady,
+  resolvePullAxis,
+  resolvePullPhase,
+  type PullAxis
+} from '../../utils/pullRefresh'
 import SkeletonLoader from '../../components/SkeletonLoader.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import ErrorBoundary from '../../components/ErrorBoundary.vue'
@@ -349,6 +373,7 @@ const {
   locating,
   chooseLocation,
   locationResult,
+  locationError,
   cityDistrict,
   startAutoLocate,
   cleanup: cleanupLocation
@@ -363,6 +388,13 @@ const loadingMore = ref(false)
 const currentBanner = ref(0)
 let bannerTimer: any = null
 let refreshFeedbackTimer: ReturnType<typeof setTimeout> | null = null
+let indexDisposed = false
+const pageEl = ref<HTMLElement | null>(null)
+const pullDistance = ref(0)
+let pullTouchId: number | null = null
+let pullStartX = 0
+let pullStartY = 0
+let pullAxis: PullAxis = 'undecided'
 
 let bannerTouchStartX = 0
 let bannerTouchMoveX = 0
@@ -372,6 +404,30 @@ const previewImages = ref<string[]>([])
 const currentPreviewIndex = ref(0)
 let imagePreviewTouchStartX = 0
 let imagePreviewTouchMoveX = 0
+
+const pullPhase = computed(() => resolvePullPhase({
+  refreshing: refreshing.value,
+  refreshDone: refreshDone.value,
+  distance: pullDistance.value
+}))
+const pullingActive = computed(() => pullPhase.value === 'refreshing' || pullPhase.value === 'success')
+const pullIndicatorOffset = computed(() => getPullIndicatorOffset(
+  pullDistance.value,
+  pullingActive.value
+))
+const pullRefreshLabel = computed(() => {
+  switch (pullPhase.value) {
+    case 'ready': return '松手刷新'
+    case 'refreshing': return '正在刷新…'
+    case 'success': return '刷新完成'
+    case 'pulling': return '继续下拉刷新'
+    default: return ''
+  }
+})
+const contentPullStyle = computed(() => ({
+  transform: `translate3d(0, ${pullDistance.value}px, 0)`,
+  transition: pullDistance.value > 0 ? 'none' : 'transform 0.26s cubic-bezier(0.22, 0.8, 0.3, 1)'
+}))
 
 const banners = ref([
   {
@@ -420,7 +476,11 @@ async function retryLocation() {
   if (locating.value) return
   const result = await chooseLocation({ registeredCommunity: user.value?.community })
   if (!result) {
-    toastInfo('暂未获取到位置，可以稍后再试或直接浏览社区')
+    toastInfo(locationError.value || '暂未获取到位置，可以稍后再试或直接浏览社区')
+  } else if (result.provider === 'network') {
+    toastInfo(`已获取所在城市：${result.city || result.district}`)
+  } else {
+    toastSuccess('已定位到当前位置')
   }
 }
 
@@ -431,7 +491,7 @@ const quickActions = ref([
   { id: 'publish', name: '分享此刻', icon: 'edit', path: '/pages/post/create', hint: '记下楼下的小美好', badge: '' }
 ])
 
-const healthBadge = ref('未打卡')
+const healthBadge = ref('去打卡')
 async function loadQuickBadges() {
   try {
     if (isLoggedIn.value) {
@@ -579,21 +639,101 @@ function onBannerTouchEnd() {
   startBannerAutoPlay()
 }
 
-async function handleRefresh() {
-  if (refreshing.value) return
+function resetPullGesture() {
+  pullTouchId = null
+  pullAxis = 'undecided'
+  pullDistance.value = 0
+}
+
+function findPullTouch(list: TouchList): Touch | null {
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].identifier === pullTouchId) return list[i]
+  }
+  return null
+}
+
+function onPullTouchStart(e: TouchEvent) {
+  // 页面已滚动、双指缩放、刷新中或打开图片预览时，不接管这组触摸。
+  if (!canStartPull({
+    scrollY: window.scrollY || document.documentElement.scrollTop || 0,
+    touchCount: e.touches.length,
+    refreshing: refreshing.value || refreshDone.value,
+    imagePreviewOpen: showImagePreview.value
+  })) {
+    resetPullGesture()
+    return
+  }
+  const touch = e.touches[0]
+  pullTouchId = touch.identifier
+  pullStartX = touch.clientX
+  pullStartY = touch.clientY
+  pullAxis = 'undecided'
+  pullDistance.value = 0
+}
+
+function onPullTouchMove(e: TouchEvent) {
+  if (pullTouchId === null) return
+  const touch = findPullTouch(e.touches)
+  if (!touch) {
+    resetPullGesture()
+    return
+  }
+  const deltaX = touch.clientX - pullStartX
+  const deltaY = touch.clientY - pullStartY
+  if (pullAxis === 'undecided') {
+    pullAxis = resolvePullAxis(deltaX, deltaY)
+  }
+  if (pullAxis === 'horizontal') {
+    // 横向轮播交给 banner 自己处理，本组手势不再参与刷新。
+    pullTouchId = null
+    pullDistance.value = 0
+    return
+  }
+  if (pullAxis !== 'vertical') return
+  // 手势开始时必须在顶部；页面一旦离开顶部或手指上推，立即归还给原生滚动。
+  if ((window.scrollY || document.documentElement.scrollTop || 0) > 0 || deltaY <= 0) {
+    resetPullGesture()
+    return
+  }
+  if (e.cancelable) e.preventDefault()
+  pullDistance.value = dampenPullDistance(deltaY)
+}
+
+function onPullTouchEnd(e: TouchEvent) {
+  if (pullTouchId === null) return
+  // 仍有手指在屏幕上（多指操作）时放弃，不刷新。
+  if (e.touches.length > 0) {
+    resetPullGesture()
+    return
+  }
+  const shouldRefresh = pullAxis === 'vertical' && isPullReady(pullDistance.value)
+  resetPullGesture()
+  if (shouldRefresh && !refreshing.value) void handleRefresh()
+}
+
+function onPullTouchCancel() {
+  resetPullGesture()
+}
+
+async function handleRefresh(): Promise<boolean> {
+  if (refreshing.value || indexDisposed) return false
   if (refreshFeedbackTimer) {
     clearTimeout(refreshFeedbackTimer)
     refreshFeedbackTimer = null
   }
   refreshDone.value = false
   refreshing.value = true
+  let succeeded = false
   try {
     const [postsOk, activitiesOk] = await Promise.all([
       refreshPosts(),
       fetchActivities(false),
       loadQuickBadges()
     ])
+    // 用户可能在刷新途中切走页面：不再向已离开的场景更新状态。
+    if (indexDisposed) return false
     if (postsOk && activitiesOk) {
+      succeeded = true
       refreshDone.value = true
       refreshFeedbackTimer = setTimeout(() => {
         refreshDone.value = false
@@ -603,11 +743,15 @@ async function handleRefresh() {
       toastError('首页刷新失败，请检查网络后重试')
     }
   } catch (err) {
+    if (indexDisposed) return false
     console.warn('首页刷新失败:', err)
     toastError('首页刷新失败，请检查网络后重试')
   } finally {
-    refreshing.value = false
+    if (!indexDisposed) {
+      refreshing.value = false
+    }
   }
+  return succeeded
 }
 
 async function handleLoadMore() {
@@ -891,13 +1035,13 @@ function stopBannerAutoPlay() {
 }
 
 onMounted(() => {
+  indexDisposed = false
   initAuth()
   statusBarHeight.value = 20
   Promise.all([fetchPosts(1, true), fetchActivities(), loadQuickBadges()])
   startBannerAutoPlay()
-  const stopHomeRefreshListener = onHomeRefresh(() => {
-    void handleRefresh()
-  })
+  // touchmove 需要非 passive 才能在确认纵向下拉后阻止浏览器原生滚动。
+  pageEl.value?.addEventListener('touchmove', onPullTouchMove, { passive: false })
 
   const runAutoLocate = () => {
     startAutoLocate(user.value?.community)
@@ -907,6 +1051,7 @@ onMounted(() => {
   const onVisibility = () => {
     if (document.visibilityState === 'hidden') {
       pageHiddenAt = Date.now()
+      resetPullGesture()
       return
     }
     if (document.visibilityState === 'visible') {
@@ -918,12 +1063,16 @@ onMounted(() => {
   document.addEventListener('visibilitychange', onVisibility)
 
   ;(window as any).__indexCleanup = () => {
+    indexDisposed = true
     clearTimeout(autoTimer)
     if (refreshFeedbackTimer) {
       clearTimeout(refreshFeedbackTimer)
       refreshFeedbackTimer = null
     }
-    stopHomeRefreshListener()
+    refreshDone.value = false
+    refreshing.value = false
+    resetPullGesture()
+    pageEl.value?.removeEventListener('touchmove', onPullTouchMove)
     document.removeEventListener('visibilitychange', onVisibility)
     cleanupLocation()
   }

@@ -1,5 +1,5 @@
 <template>
-  <div class="toast-container">
+  <div class="toast-container" role="status" aria-live="polite" aria-atomic="false">
     <transition-group name="toast">
       <div
         v-for="toast in toasts"
@@ -7,7 +7,7 @@
         class="toast"
         :class="[`toast-${toast.type}`]"
       >
-        <span class="toast-icon" v-if="toast.icon">{{ toast.icon }}</span>
+        <span class="toast-icon" v-if="toast.icon" aria-hidden="true">{{ toast.icon }}</span>
         <span class="toast-message">{{ toast.message }}</span>
       </div>
     </transition-group>
@@ -76,57 +76,82 @@ defineExpose(toastApi)
 <style scoped>
 .toast-container {
   position: fixed;
-  top: calc(var(--spacing-xxl) + var(--safe-area-inset-top, 0px));
+  top: calc(14px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--zindex-toast);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 8px;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 32px));
   pointer-events: none;
-  max-width: 90vw;
 }
 
 .toast {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-xl);
-  background: var(--toast-bg);
-  color: var(--toast-text);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-md);
-  line-height: 1.4;
-  box-shadow: var(--shadow-toast);
+  justify-content: flex-start;
+  gap: 10px;
+  width: auto;
+  max-width: 100%;
+  padding: 11px 16px 11px 12px;
+  border: 1px solid rgba(255, 250, 240, 0.2);
+  border-radius: 16px;
+  background: #3D2C24;
+  color: #FFF9F0;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-align: left;
+  box-shadow: 0 14px 34px rgba(62, 38, 24, 0.26), 0 3px 10px rgba(62, 38, 24, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   word-break: break-word;
-  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .toast-success {
-  background: var(--success-gradient);
-  box-shadow: var(--shadow-toast-success);
+  background: linear-gradient(135deg, #3F8169 0%, #2F6855 100%);
+  box-shadow: 0 14px 34px rgba(39, 92, 72, 0.28), 0 3px 10px rgba(39, 92, 72, 0.16);
 }
 
 .toast-error {
-  background: var(--error-gradient);
-  box-shadow: var(--shadow-toast-error);
+  background: linear-gradient(135deg, #BB5D4B 0%, #974539 100%);
+  box-shadow: 0 14px 34px rgba(132, 55, 43, 0.28), 0 3px 10px rgba(132, 55, 43, 0.16);
 }
 
 .toast-info {
-  background: var(--info-gradient);
-  box-shadow: var(--shadow-toast-info);
+  background: linear-gradient(135deg, #513B30 0%, #35251E 100%);
 }
 
 .toast-icon {
-  font-size: var(--font-size-md);
-  font-weight: bold;
-  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 249, 240, 0.17);
+  color: #FFF9F0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .toast-message {
-  max-width: 280px;
+  min-width: 0;
+  max-width: none;
+}
+
+@media (min-width: 1024px) {
+  .toast-container {
+    top: calc(28px + env(safe-area-inset-top, 0px));
+  }
 }
 
 .toast-enter-active {
@@ -140,7 +165,7 @@ defineExpose(toastApi)
 @keyframes toastIn {
   0% {
     opacity: 0;
-    transform: translateY(calc(-1 * var(--spacing-lg))) scale(0.9);
+    transform: translateY(-12px) scale(0.96);
   }
   100% {
     opacity: 1;
@@ -155,7 +180,7 @@ defineExpose(toastApi)
   }
   100% {
     opacity: 0;
-    transform: translateY(calc(-1 * var(--spacing-sm))) scale(0.95);
+    transform: translateY(-8px) scale(0.97);
   }
 }
 </style>

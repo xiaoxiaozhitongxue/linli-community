@@ -42,7 +42,7 @@ export interface LocationResult {
   district: string      // 如 "浦东新区"
   address: string       // 完整结构化地址
   community: string     // 展示给用户的社区名（优先 nearest community，否则 district）
-  provider: Engine      // 实际使用的定位引擎
+  provider: Engine | 'network' // 实际使用的定位引擎；network 表示仅获取到大致城市
 }
 
 // ======= 本地社区列表（单一数据源，见 src/constants/communities.ts）=======
@@ -202,12 +202,12 @@ function browserGetCoords(): Promise<{ longitude: number; latitude: number }> {
       reject(new Error(msg))
     }
 
-    // 超时保护（12s），防止系统弹窗被用户忽略或卡死
+    // 超时保护（9s），防止系统弹窗被用户忽略或卡死；超时后由同一 IP 的城市定位兜底。
     const timeoutTimer = setTimeout(() => {
       if (done) return
       done = true
-      reject(new Error('定位超时，请检查设备定位是否已开启，或手动点击定位按钮重试'))
-    }, 12000)
+      reject(new Error('精确位置获取超时，请检查设备定位权限后重试'))
+    }, 9000)
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -237,9 +237,87 @@ function browserGetCoords(): Promise<{ longitude: number; latitude: number }> {
         }
         reject(new Error(msg))
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 300000 }
     )
   })
+}
+
+/**
+ * 无需地图 Key 的大致城市定位：由同源边缘接口根据访问 IP 返回中文省市。
+ * 仅用于浏览器拒绝/无法提供精确位置时兜底，不伪造区县、街道或社区名。
+ */
+export async function locateByNetwork(): Promise<LocationResult | null> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 3500)
+  try {
+    const response = await fetch('/api/location', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+    if (!response.ok) return null
+    const payload: any = await response.json()
+    const data = payload?.data
+    if (!data?.available) return null
+    let city = typeof data.city === 'string' ? data.city.trim() : ''
+    let district = typeof data.district === 'string' ? data.district.trim() : ''
+    let province = typeof data.province === 'string' ? data.province.trim() : ''
+    if (!city && !district) return null
+    const longitude = Number(data.longitude)
+    const latitude = Number(data.latitude)
+    let address = ''
+    // Cloudflare 边缘城市通常是英文（如 Changchun）。仅在拿到经纬度且返回中
+    // 没有中文时，用短超时逆地理为简体中文；超时或失败则保留原始城市，绝不阻塞兜底。
+    const hasChinese = (value: string) => /[\u3400-\u9fff]/.test(value)
+    if (
+      ALLOW_EXTERNAL_GEOCODE &&
+      !hasChinese([province, city, district].join(' ')) &&
+      Number.isFinite(longitude) &&
+      Number.isFinite(latitude) &&
+      longitude !== 0 &&
+      latitude !== 0
+    ) {
+      const empty: ReverseGeocodeResult = { city: '', district: '', address: '' }
+      const localized = await new Promise<ReverseGeocodeResult>(resolve => {
+        let settled = false
+        const finish = (value: ReverseGeocodeResult) => {
+          if (settled) return
+          settled = true
+          clearTimeout(timer)
+          resolve(value)
+        }
+        // 冷启动时公共逆地理接口可能比边缘定位慢一两秒。给中文解析留足
+        // 时间（仍短于精确定位预算），避免先闪出 "Changchun" 再变回长春。
+        const timer = setTimeout(() => finish(empty), 5600)
+        reverseGeocodeCoords(latitude, longitude).then(finish).catch(() => finish(empty))
+      })
+      if (hasChinese(localized.city) || hasChinese(localized.district)) {
+        city = localized.city || city
+        district = localized.district || district
+        address = localized.address
+        province = ''
+      }
+    }
+    if (!address) {
+      address = [province, city, district]
+        .filter((part, index, list) => part && list.indexOf(part) === index)
+        .join(' ')
+    }
+    return {
+      longitude: Number.isFinite(longitude) ? longitude : 0,
+      latitude: Number.isFinite(latitude) ? latitude : 0,
+      city,
+      district,
+      address,
+      community: city || district,
+      provider: 'network',
+    }
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 // ======= 高德地图引擎（JS API v2.0）=========================================
@@ -399,7 +477,16 @@ async function locateByBaidu(): Promise<LocationResult> {
 // ======= 浏览器兜底（经纬度 → OSM Nominatim 逆地理编码 → 真实 city/district/address）=======
 // 无高德/百度 key 时也能展示真实地理位置
 async function locateByBrowser(): Promise<LocationResult> {
-  const coords = await browserGetCoords()
+  // 与精确位置并行准备城市兜底：拒绝权限/超时后无需再等一轮网络请求。
+  const networkFallback = locateByNetwork()
+  let coords: { longitude: number; latitude: number }
+  try {
+    coords = await browserGetCoords()
+  } catch (error) {
+    const approximate = await networkFallback
+    if (approximate) return approximate
+    throw error
+  }
 
   // 不再用预设社区坐标代替真实位置：解析失败时只保留真实坐标并让 UI 如实提示。
   const regeo = await reverseGeocodeCoords(coords.latitude, coords.longitude)
@@ -415,6 +502,16 @@ async function locateByBrowser(): Promise<LocationResult> {
       address: regeo.address || `${regeo.city} ${regeo.district}`,
       community: [regeo.city, regeo.district].filter(Boolean).join(' '),
       provider: 'browser',
+    }
+  }
+  // 街道/区县逆地理不可用时，至少给出同 IP 城市，避免用户只看到“点击定位”。
+  const approximate = await networkFallback
+  if (approximate) {
+    return {
+      ...approximate,
+      longitude: coords.longitude,
+      latitude: coords.latitude,
+      address: approximate.address || approximate.city,
     }
   }
   return {

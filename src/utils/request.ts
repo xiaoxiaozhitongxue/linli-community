@@ -82,6 +82,9 @@ export function request<T = any>(config: RequestConfig): Promise<ResponseData<T>
   }
 
   const abortController = new AbortController()
+  // 一次失败只提示一次：业务失败 / 5xx / 解析失败已经提示过，
+  // 后续 catch 不能把它误报成“网络连接失败”，也不能叠出第二条 Toast。
+  let errorNotified = false
 
   const promise: Promise<ResponseData<T>> = new Promise((resolve, reject) => {
     if (needLoading) {
@@ -110,6 +113,7 @@ export function request<T = any>(config: RequestConfig): Promise<ResponseData<T>
     const timeoutId = setTimeout(() => {
       abortController.abort()
       if (needError) {
+        errorNotified = true
         showError('请求超时，请稍后重试')
       }
       reject(new Error('请求超时'))
@@ -124,6 +128,7 @@ export function request<T = any>(config: RequestConfig): Promise<ResponseData<T>
 
         if (!res.ok && res.status >= 500) {
           if (needError) {
+            errorNotified = true
             showError('服务器繁忙，请稍后重试')
           }
           reject(new Error(`HTTP ${res.status}: 服务器错误`))
@@ -135,6 +140,7 @@ export function request<T = any>(config: RequestConfig): Promise<ResponseData<T>
           response = await res.json()
         } catch (parseError) {
           if (needError) {
+            errorNotified = true
             showError('服务器响应异常，请稍后重试')
           }
           reject(new Error('服务器响应格式错误'))
@@ -151,6 +157,7 @@ export function request<T = any>(config: RequestConfig): Promise<ResponseData<T>
             '请求失败，请稍后重试'
 
           if (needError) {
+            errorNotified = true
             showError(errorMessage)
           }
 
@@ -177,7 +184,8 @@ export function request<T = any>(config: RequestConfig): Promise<ResponseData<T>
           return
         }
 
-        if (needError) {
+        if (needError && !errorNotified) {
+          errorNotified = true
           showError('网络连接失败，请检查网络设置')
         }
 

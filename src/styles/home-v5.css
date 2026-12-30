@@ -2089,3 +2089,175 @@
     height: 13px;
   }
 }
+
+/* ============================================================
+   v10 · 首页发布入口与广场标题修正
+   1. 恢复移动端悬浮发布按钮：它是全站发布动作的固定入口，
+      不能再被移动端规则隐藏；位置仍在底部导航上方、右手拇指可达区。
+   2. 去掉「邻里广场」标题左侧的去装饰竖条，统一回归干净的衬线标题，
+      避免在窄屏与不同字体基线下像一条断裂的选中线。
+   3. 给定位文案多留一点呼吸空间，精确到区县时尽量不截断。
+   ============================================================ */
+.feed-heading-main .feed-title::before,
+.feed-title::before {
+  content: none;
+  display: none;
+}
+
+.feed-heading-main .feed-title {
+  gap: 0;
+}
+
+@media (max-width: 767px) {
+  .location-pill {
+    max-width: 142px;
+    padding-right: 10px;
+  }
+
+  .location-text {
+    max-width: 94px;
+    font-size: 11.5px;
+    letter-spacing: 0;
+  }
+
+  .floating-publish-container.is-home {
+    right: 18px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 360px) {
+  .location-pill {
+    max-width: 126px;
+  }
+
+  .location-text {
+    max-width: 78px;
+    font-size: 11px;
+  }
+
+  .floating-publish-container.is-home {
+    right: 14px;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* v11 · 回到页面顶部后下拉刷新。
+   手势只接管「从顶部开始的单指纵向下拉」，横向交给轮播、滚动交给页面；
+   指示器是一枚悬浮纸签，跟手且始终位于安全区下方，不挤占任何内容布局。 */
+.page {
+  overscroll-behavior-y: contain;
+}
+
+.pull-refresh-indicator {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 1400;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 8px;
+  border: 1px solid rgba(178, 108, 67, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 251, 244, 0.98);
+  box-shadow:
+    0 10px 26px rgba(91, 52, 27, 0.18),
+    0 2px 6px rgba(91, 52, 27, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #2d4036;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 0.8, 0.3, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pull-refresh-indicator.is-pulling {
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pull-refresh-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f7a574 0%, #e97e4b 100%);
+  color: #fffdf8;
+  box-shadow: 0 4px 10px rgba(217, 107, 61, 0.25);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.pull-refresh-indicator :deep(svg) {
+  stroke-width: 2.35;
+}
+
+.pull-refresh-indicator.is-ready .pull-refresh-icon {
+  transform: rotate(180deg);
+  background: linear-gradient(145deg, #ef9362 0%, #d9663e 100%);
+  box-shadow: 0 4px 12px rgba(203, 91, 53, 0.34);
+}
+
+.pull-refresh-indicator.is-ready {
+  border-color: rgba(208, 102, 63, 0.32);
+  box-shadow:
+    0 12px 28px rgba(91, 52, 27, 0.2),
+    0 2px 6px rgba(91, 52, 27, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.pull-refresh-indicator.is-refreshing .pull-refresh-icon,
+.pull-refresh-indicator.is-success .pull-refresh-icon {
+  background: linear-gradient(145deg, #3d8a77 0%, #1f6555 100%);
+  box-shadow: 0 4px 10px rgba(29, 95, 79, 0.24);
+}
+
+.pull-refresh-indicator.is-success {
+  border-color: rgba(47, 117, 96, 0.24);
+}
+
+.pull-refresh-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.36);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: pull-refresh-spin 0.72s linear infinite;
+}
+
+@keyframes pull-refresh-spin {
+  to { transform: rotate(360deg); }
+}
+
+.pull-refresh-enter-active,
+.pull-refresh-leave-active {
+  transition: opacity 0.16s ease;
+}
+
+.pull-refresh-enter-from,
+.pull-refresh-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pull-refresh-indicator,
+  .pull-refresh-icon {
+    transition: none;
+  }
+
+  .pull-refresh-spinner {
+    animation-duration: 1.4s;
+  }
+}

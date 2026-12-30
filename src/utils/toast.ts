@@ -28,21 +28,21 @@ export function showToast(message: string, type: 'success' | 'error' | 'info' = 
 
   // 降级方案：原生 DOM Toast
   const colorMap: Record<string, string> = {
-    success: '#10b981',
-    error: '#ef4444',
-    info: '#6366f1'
+    success: '#34705B',
+    error: '#A54A3B',
+    info: '#3D2C24'
   }
-  const bgColor = colorMap[type] || '#6366f1'
+  const bgColor = colorMap[type] || '#3D2C24'
 
   const el = document.createElement('div')
   el.textContent = message
   el.style.cssText = `
-    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-    background: ${bgColor}; color: #fff; padding: 12px 24px;
-    border-radius: 8px; font-size: 14px; z-index: 999999;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    animation: toastFadeIn 0.2s ease-out;
-    max-width: 80vw; text-align: center;
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    background: ${bgColor}; color: #FFF9F0; padding: 12px 18px;
+    border: 1px solid rgba(255, 250, 240, 0.2); border-radius: 16px;
+    font: 600 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    z-index: 999999; box-shadow: 0 14px 34px rgba(62, 38, 24, 0.26);
+    max-width: calc(100vw - 32px); box-sizing: border-box; text-align: left;
     pointer-events: none;
   `
   document.body.appendChild(el)

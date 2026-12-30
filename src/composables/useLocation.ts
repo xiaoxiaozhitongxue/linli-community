@@ -5,6 +5,7 @@ export function useLocation() {
   const communityName = ref('点击定位')
   const locating = ref(false)
   const locationResult = ref<LocationResult | null>(null)
+  const locationError = ref('')
 
   let lastAutoLocateAt = 0
   let hardResetTimer: ReturnType<typeof setTimeout> | null = null
@@ -12,13 +13,13 @@ export function useLocation() {
   /**
    * 格式化后的城市-区域字符串
    * 用于首页 NavBar 展示
-   * 格式: "市-区" 如 "上海市-浦东新区"
+ * 格式: "市 · 区" 如 "上海 · 浦东新区"（直辖市名省略“市”，更像自然地点标签）
    */
   const cityDistrict = computed(() => {
     const result = locationResult.value
     if (result && (result.city || result.district)) {
       if (result.city && result.district) {
-        return `${result.city}-${result.district}`
+        return `${result.city.replace(/市$/, '')} · ${result.district}`
       }
       return result.city || result.district || ''
     }
@@ -42,6 +43,7 @@ export function useLocation() {
     locating.value = true
     locationResult.value = null
     communityName.value = '点击定位'
+    locationError.value = ''
 
     if (hardResetTimer) clearTimeout(hardResetTimer)
     hardResetTimer = setTimeout(() => {
@@ -61,6 +63,7 @@ export function useLocation() {
       return result
     } catch (err: any) {
       console.warn('[useLocation] 定位失败:', err)
+      locationError.value = err?.message || '暂未获取到位置，可以稍后再试或直接浏览社区'
       return null
     } finally {
       locating.value = false
@@ -90,6 +93,7 @@ export function useLocation() {
     communityName,
     locating,
     locationResult,
+    locationError,
     cityDistrict,
     chooseLocation,
     startAutoLocate,

@@ -1,4 +1,11 @@
 import { request, unwrap, get, ResponseData } from './request'
+import { toastError } from './toast'
+
+vi.mock('./toast', () => ({
+  toastError: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastInfo: vi.fn(),
+}))
 
 // 构造一个 fetch 的假 Response（request.ts 仅使用 ok / status / json()）
 function makeResponse(body: any, init: { ok?: boolean; status?: number } = {}) {
@@ -14,6 +21,7 @@ describe('request - 统一请求封装', () => {
 
   beforeEach(() => {
     localStorage.clear()
+    vi.mocked(toastError).mockClear()
     fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
   })
@@ -159,5 +167,40 @@ describe('request - 统一请求封装', () => {
     fetchMock.mockResolvedValue(makeResponse(payload))
     const res = await get('/api/items', undefined, { showLoading: false, showError: false })
     expect(res.data).toEqual({ list: [] })
+  })
+
+  it('业务失败只弹一次后端消息，不再误报网络连接失败', async () => {
+    const payload = {
+      success: false,
+      message: '未授权',
+      data: null,
+      error: { code: 401, message: '未授权' },
+    }
+    fetchMock.mockResolvedValue(makeResponse(payload))
+    await expect(request({ url: '/api/business-fail-toast', showLoading: false })).rejects.toThrow('未授权')
+    expect(toastError).toHaveBeenCalledTimes(1)
+    expect(toastError).toHaveBeenCalledWith('未授权')
+  })
+
+  it('5xx 只提示服务器繁忙，不重复提示网络错误', async () => {
+    fetchMock.mockResolvedValue(makeResponse({}, { ok: false, status: 503 }))
+    await expect(request({ url: '/api/server-fail-toast', showLoading: false })).rejects.toThrow('HTTP 503')
+    expect(toastError).toHaveBeenCalledTimes(1)
+    expect(toastError).toHaveBeenCalledWith('服务器繁忙，请稍后重试')
+  })
+
+  it('静默读取失败不弹任何错误提示', async () => {
+    fetchMock.mockResolvedValue(makeResponse({ success: false, message: '未授权', data: null }))
+    await expect(
+      request({ url: '/api/silent-fail', showLoading: false, showError: false }),
+    ).rejects.toThrow('未授权')
+    expect(toastError).not.toHaveBeenCalled()
+  })
+
+  it('真正的网络故障只提示一次网络连接失败', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    await expect(request({ url: '/api/network-fail', showLoading: false })).rejects.toThrow('Failed to fetch')
+    expect(toastError).toHaveBeenCalledTimes(1)
+    expect(toastError).toHaveBeenCalledWith('网络连接失败，请检查网络设置')
   })
 })
